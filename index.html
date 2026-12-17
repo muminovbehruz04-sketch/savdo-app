@@ -1,173 +1,94 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SAVDO AI</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
-:root{color-scheme:light;--bg:#f3f1ee;--card:#fff;--ink:#15171c;--soft:#6c6f78;--line:#e7e4df;--brand:#ff5a1f;--brand2:#ffd9c7;--brandInk:#fff;--ok:#12a150;--warn:#e8890c;--chip:#f3f1ee}
-:root[data-theme=dark]{color-scheme:dark;--bg:#0f1013;--card:#1a1c21;--ink:#f3f3f5;--soft:#9a9ca5;--line:#2a2d33;--brand2:#3a2116;--chip:#24262c}
-*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Onest,-apple-system,system-ui,sans-serif;overflow-x:clip;padding-bottom:84px}
-button{font:inherit;color:inherit;cursor:pointer}
+*{box-sizing:border-box}
+body{margin:0;background:#edf0f7;color:#191d31;font:16px/1.45 Inter,"Segoe UI",-apple-system,Roboto,Arial,sans-serif}
+button,input,textarea,select{color:inherit;background:#fff;border:1px solid #dfe2eb;border-radius:10px;padding:10px 14px;font:500 14px/1.4 inherit;font-family:inherit;max-width:100%}
+button,select{cursor:pointer}button{display:flex;align-items:center;gap:8px;min-height:42px}
+button:active{transform:scale(.98)}button:disabled{opacity:.55}
+button.primary{background:#6351e8;color:#fff;border-color:transparent}
+.plain{border:0;background:none;color:#614bdf;padding:6px;min-height:36px}
+input,textarea{width:100%;font-size:16px}textarea{min-height:96px;resize:vertical;line-height:1.55}
+textarea:focus,input:focus,button:focus-visible{outline:3px solid #947dfa80;outline-offset:1px}
+svg{flex:none;vertical-align:middle}
+h1,h2,h3,p{margin:0}h1{font-size:22px;letter-spacing:-.8px}h2{font-size:18px;letter-spacing:-.35px}h3{font-size:15px}
+p{margin:8px 0;overflow-wrap:anywhere}small,.muted{color:#71778d;font-size:13px}
+.row{display:flex;align-items:center;gap:10px}.between{justify-content:space-between;flex-wrap:wrap}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-.wrap{padding:14px 16px}
-.screen{display:none}.screen.on{display:block;animation:in .18s ease}
-@keyframes in{from{opacity:0;transform:translateY(6px)}}
-.card{background:var(--card);border-radius:20px;padding:16px;margin-bottom:12px}
-.title{font-size:28px;font-weight:800;letter-spacing:-.02em;margin:6px 0 14px;line-height:1.05}
-.h{font-size:15px;font-weight:700;margin:0 0 10px}
-.soft{color:var(--soft);font-size:14px}
-.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:48px;border:0;border-radius:14px;background:var(--brand);color:var(--brandInk);font-weight:700}
-.btn.sec{background:var(--chip);color:var(--ink);font-weight:600}
-.btn:disabled{opacity:.5}
-svg{width:22px;height:22px;flex:none}
+#app{max-width:490px;margin:auto;background:#f6f7fb;min-height:100dvh;box-shadow:0 0 48px #25245a0c}
+.mobhead{display:flex;align-items:center;justify-content:space-between;padding:16px 14px 4px}
+.mobhead b{font-size:20px;letter-spacing:-.7px}.mobhead b span{color:#674bea}
+.mobhead button{color:#6245dc;background:#ece8ff;border:0;font-weight:600;min-height:36px;padding:6px 12px}
+main{padding:10px 14px calc(100px + env(safe-area-inset-bottom))}
+section{background:#fff;border:1px solid #e5e7ef;border-radius:17px;padding:14px;box-shadow:0 2px 4px #19142f03;min-width:0}
+.wide{margin-top:14px}
+.badge{display:inline-flex;align-items:center;gap:6px;border-radius:7px;font-size:12px;padding:4px 8px;color:#6142c9;background:#f1eeff;font-weight:600;white-space:nowrap}
+.green{color:#12775b;background:#e2f8ee}.orange{color:#a15b17;background:#fff1dc}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:14px 0}
+.metric{padding:12px}.label{display:flex;align-items:center;gap:6px;font-size:12px;color:#52596e}
+.tile{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:8px}
+.big{font-size:26px;letter-spacing:-1px;font-weight:650;margin:8px 0 2px}
+.plot{display:block;width:100%;height:150px;overflow:visible}
+.legend{font-size:12px;color:#555b71;margin:10px 0;display:flex;gap:16px;flex-wrap:wrap}.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px}
+.welcome{overflow:hidden;padding:0}
+.welcomeTitle{position:relative;isolation:isolate;overflow:hidden;background:radial-gradient(circle at 82% 60%,#7656f9,transparent 40%),linear-gradient(118deg,#1c173e,#4030a7);color:#fff;padding:17px}
+.welcomeTitle small{color:#c7c1ff;letter-spacing:2px;font-size:11px;font-weight:700}
+.welcomeTitle h2{font-size:21px;margin:8px 0}.welcomeTitle p{color:#eeeaff;margin:0;font-size:14px;line-height:1.55}
+.ribbon{position:absolute;right:2%;top:50%;z-index:-1;opacity:.25}.ribbon i{width:220px;height:106px;position:absolute;left:-110px;top:-53px;border:1px solid #cceeffb5;border-radius:50%}
+.tools{display:flex;flex-wrap:wrap;gap:9px;margin:12px 0}.welcome .tools{margin:12px}
+.tools button{flex:1;justify-content:center}
+.thread{display:block;padding:13px 2px;width:100%;border:0;border-radius:0;border-bottom:1px solid #ececf5;text-align:left;background:none}
+.thread>b,.thread>span{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.thread p{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;margin:6px 0;color:#535c73}
+.empty{padding:20px;text-align:center;color:#71778d}
+.chat{display:flex;flex-direction:column;gap:8px;margin:12px 0}
+.turn{white-space:pre-wrap;background:#fff;border:1px solid #ececf5;padding:10px 14px;border-radius:15px 15px 15px 3px;max-width:88%;align-self:flex-start;overflow-wrap:anywhere}
+.turn small{display:block;font-size:11px;margin-top:3px}
+.turn.mine{background:#6046da;color:#fff;border-color:transparent;align-self:flex-end;border-radius:15px 15px 3px 15px}.turn.mine small{color:#e7e3ff}
+.draft{border:2px dashed #6351e8;border-radius:15px;padding:12px;background:#fff;align-self:flex-end;max-width:92%}
+.warn{background:#fff1dc;color:#8a4b0f;border-radius:14px;padding:10px 12px;display:flex;gap:10px;align-items:center;font-size:14px}
+.log{background:linear-gradient(145deg,#f4f3ff,#f6f8fb);border-radius:16px;display:flex;flex-direction:column;gap:10px;padding:14px;margin:12px 0;min-height:140px;max-height:42dvh;overflow:auto}
+details{border-top:1px solid #e5e6f1;padding:12px 0;overflow-wrap:anywhere}summary{cursor:pointer;font-weight:600}
+.chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:8px 0}.chips button{flex:none;border-radius:99px;min-height:36px;padding:6px 12px;background:#f1eeff;color:#5642d1;border:0;font-weight:600}
+.mode{display:flex;width:100%;text-align:left;justify-content:space-between;padding:14px;border-radius:14px;margin-top:8px}
+.mode.on{border-color:#6351e8;background:#f7f6ff}
+.sheet{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}.sheet button{padding:16px 10px;font-size:14px;text-align:left;min-height:56px}
+.mobnav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:min(490px,100%);z-index:12;background:#fffffff5;backdrop-filter:blur(15px);padding:7px 5px calc(7px + env(safe-area-inset-bottom));border-top:1px solid #e7e8f0;display:flex}
+.mobnav button{flex:1;display:grid;gap:4px;justify-items:center;border:0;background:transparent;font-weight:600;font-size:11px;color:#777e91;padding:8px 0;position:relative}
+.mobnav button.active{color:#6748ec;background:#f1edff;border-radius:14px}
+.nb{position:absolute;top:2px;left:calc(50% + 6px);background:#ed9046;color:#fff;font-size:10px;min-width:17px;height:17px;border-radius:9px;display:grid;place-items:center;padding:0 4px}
+dialog{border:0;border-radius:22px;width:min(94vw,468px);padding:16px;max-height:88dvh;overflow:auto}dialog::backdrop{background:#12143666}
+#toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:#202034;color:#fff;border-radius:12px;padding:12px 18px;z-index:30;max-width:90vw;width:max-content;display:none}
 </style>
 </head>
 <body>
-
-<style>
-.hero{background:var(--brand);color:#fff;border-radius:24px;padding:18px;margin-bottom:12px;position:relative;overflow:hidden}
-.hero::after{content:"";position:absolute;right:-40px;top:-40px;width:170px;height:170px;border-radius:50%;background:rgba(255,255,255,.12)}
-.hero .top{display:flex;align-items:center;gap:12px;position:relative;z-index:1}
-.ava{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font-weight:800;background:#fff;color:var(--brand);font-size:18px;flex:none}
-.hero b{font-size:18px;display:block}
-.pill{display:inline-flex;align-items:center;gap:6px;font-size:13px;padding:4px 10px;border-radius:99px;background:rgba(255,255,255,.2)}
-.dot{width:8px;height:8px;border-radius:50%;background:#7dffb0}
-.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:16px;position:relative;z-index:1}
-.stat{background:rgba(255,255,255,.16);border-radius:16px;padding:10px}
-.stat b{font-size:26px;font-weight:800;line-height:1}
-.stat span{display:block;font-size:12px;opacity:.9;margin-top:4px}
-.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:var(--chip);border-radius:14px;padding:4px;gap:4px}
-.seg button{border:0;background:transparent;border-radius:11px;min-height:40px;font-size:14px;font-weight:600;color:var(--soft)}
-.seg button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
-.seg button.on[data-m=live]{background:var(--ok);color:#fff}
-.mdesc{margin:10px 2px 0}
-.rowi{display:flex;align-items:center;gap:12px}
-.ic{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:var(--brand2);color:var(--brand);flex:none}
-.grow{flex:1}
-.alert{display:flex;align-items:center;gap:12px;border:0;width:100%;text-align:left;background:var(--card);border-radius:20px;padding:14px 16px;margin-bottom:12px}
-.alert .n{min-width:28px;height:28px;border-radius:99px;background:var(--warn);color:#fff;font-weight:800;display:grid;place-items:center;font-size:14px;padding:0 8px}
-.prog{height:8px;border-radius:9px;background:var(--chip);overflow:hidden;margin-top:10px}.prog i{display:block;height:100%;background:var(--brand);border-radius:9px}
-</style>
-<section class="screen on" id="home"><div class="wrap">
-  <div class="hero">
-    <div class="top"><div class="ava" id="shopAva">S</div><div class="grow"><b id="shopName">Загрузка…</b><span class="pill"><span class="dot" id="modeDot"></span><span id="modePill">—</span></span></div></div>
-    <div class="stats">
-      <div class="stat"><b id="sIn">0</b><span>сообщений за сутки</span></div>
-      <div class="stat"><b id="sAgent">0</b><span>ответил агент</span></div>
-      <div class="stat"><b id="sWait">0</b><span>ждут вас</span></div>
-    </div>
-  </div>
-  <button class="alert" id="waitAlert" hidden><span class="n" id="waitN">0</span><span class="grow"><b>Клиенты ждут менеджера</b><br><span class="soft">Ответьте им из приложения</span></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 6 6 6-6 6"/></svg></button>
-  <div class="card">
-    <p class="h">Режим агента</p>
-    <div class="seg" id="seg"><button data-m="draft">Черновики</button><button data-m="live">Сам отвечает</button><button data-m="off">Выключен</button></div>
-    <p class="soft mdesc" id="mdesc"></p>
-  </div>
-  <div class="card" id="setupCard" hidden>
-    <p class="h">Настройка магазина</p>
-    <p class="soft" id="setupText"></p>
-    <div class="prog"><i id="setupBar"></i></div>
-  </div>
-  <div class="card">
-    <div class="rowi">
-      <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/></svg></div>
-      <div class="grow"><b id="igName">Instagram</b><div class="soft" id="igState">—</div></div>
-    </div>
-    <div style="margin-top:12px"><button class="btn sec" id="connect">Подключить Instagram</button></div>
-  </div>
-</div></section>
-
-<style>
-.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;margin-bottom:10px;scrollbar-width:none}
-.chips button{flex:none;border:0;border-radius:99px;padding:8px 14px;background:var(--card);font-size:14px;font-weight:600}
-.chips button.on{background:var(--ink);color:var(--bg)}
-textarea{width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;resize:none;outline:none}
-textarea:focus{border-color:var(--brand)}
-#infoText{min-height:52vh;line-height:1.55}
-.sticky{position:sticky;bottom:84px;padding-top:10px;background:linear-gradient(transparent,var(--bg) 30%)}
-</style>
-<section class="screen" id="info"><div class="wrap">
-  <h1 class="title">Справочник</h1>
-  <p class="soft" style="margin:-6px 0 12px">Агент отвечает клиентам только по этим данным. Добавьте раздел:</p>
-  <div class="chips" id="snips"></div>
-  <textarea id="infoText" placeholder="Товары, цены, доставка, оплата, гарантия, график…"></textarea>
-  <div class="sticky"><button class="btn" id="saveInfo">Сохранить</button><p class="soft" id="infoLen" style="text-align:center;margin:6px 0 0;font-size:12px"></p></div>
-</div></section>
-
-<style>
-.citem{display:flex;gap:12px;align-items:center;width:100%;border:0;text-align:left;background:var(--card);padding:12px 14px;border-radius:18px;margin-bottom:8px}
-.cava{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font-weight:800;color:#fff;flex:none}
-.cline{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
-.cprev{color:var(--soft);font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.tag{flex:none;font-size:12px;font-weight:600;padding:2px 8px;border-radius:99px;background:var(--chip);color:var(--soft);white-space:nowrap}
-.tag.w{background:#fff0d9;color:#a35a00}.tag.d{background:var(--brand2);color:var(--brand)}
-.empty{text-align:center;padding:40px 10px;color:var(--soft)}
-</style>
-<section class="screen" id="chats"><div class="wrap">
-  <h1 class="title">Переписки</h1>
-  <div class="chips" id="filters"><button data-f="all" class="on">Все</button><button data-f="wait">Ждут меня</button><button data-f="draft">Черновики</button></div>
-  <div id="chatList"></div>
-</div></section>
-
-<style>
-#chatView{position:fixed;inset:0;background:var(--bg);z-index:20;display:none;flex-direction:column}
-#chatView.on{display:flex}
-.chead{display:flex;align-items:center;gap:10px;padding:10px 12px;background:var(--card);border-bottom:1px solid var(--line)}
-.back{border:0;background:transparent;width:40px;height:40px;display:grid;place-items:center;border-radius:12px}
-.msgs{flex:1;overflow-y:auto;padding:14px 12px;display:flex;flex-direction:column;gap:6px}
-.msg{max-width:82%;padding:9px 13px;border-radius:18px;white-space:pre-wrap;overflow-wrap:anywhere;background:var(--card);border-bottom-left-radius:6px}
-.msg.out{align-self:flex-end;background:var(--ink);color:var(--bg);border-radius:18px;border-bottom-right-radius:6px}
-.msg small{display:block;font-size:11px;opacity:.6;margin-top:3px;text-align:right}
-.draft{align-self:flex-end;max-width:88%;background:var(--card);border:2px dashed var(--brand);border-radius:18px;padding:10px 12px}
-.draft .lab{font-size:12px;font-weight:700;color:var(--brand);margin-bottom:4px;display:flex;align-items:center;gap:6px}
-.draft .acts{display:flex;gap:8px;margin-top:10px}.draft .acts .btn{min-height:40px;font-size:14px}
-.banner{margin:10px 12px 0;padding:10px 12px;border-radius:14px;background:var(--brand2);display:flex;align-items:center;gap:10px;font-size:14px}
-.banner button{border:0;background:var(--brand);color:#fff;border-radius:10px;padding:7px 10px;font-weight:700;font-size:13px;flex:none}
-.comp{display:flex;gap:8px;align-items:flex-end;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:var(--card);border-top:1px solid var(--line)}
-.comp textarea{min-height:44px;max-height:130px;padding:11px 14px;border-radius:22px;background:var(--chip);border:0}
-.send{width:44px;height:44px;border-radius:50%;border:0;background:var(--brand);color:#fff;display:grid;place-items:center;flex:none}
-.editing{font-size:12px;color:var(--brand);font-weight:700;padding:6px 14px 0;background:var(--card)}
-</style>
-<div id="chatView">
-  <div class="chead"><button class="back" id="back" aria-label="Назад"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m15 6-6 6 6 6"/></svg></button><div class="cava" id="cvAva">K</div><div class="grow"><b id="cvName">Клиент</b><div class="soft" style="font-size:13px">Instagram Direct</div></div></div>
-  <div id="pauseBox"></div>
-  <div class="msgs" id="msgs"></div>
-  <div class="editing" id="editing" hidden>✏️ Исправляете черновик агента</div>
-  <div class="comp"><textarea id="reply" rows="1" placeholder="Ответ клиенту…"></textarea><button class="send" id="send" aria-label="Отправить"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3.4 20.4 21 12 3.4 3.6 3.4 10l12.6 2-12.6 2z"/></svg></button></div>
-</div>
-
-<style>
-.tabs{position:fixed;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:var(--card);border-top:1px solid var(--line);padding:6px 8px calc(6px + env(safe-area-inset-bottom));z-index:10}
-.tabs button{border:0;background:transparent;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px;font-weight:600;color:var(--soft);padding:6px 0;position:relative}
-.tabs button.on{color:var(--brand)}
-.badge{position:absolute;top:2px;left:calc(50% + 6px);background:var(--warn);color:#fff;font-size:11px;min-width:18px;height:18px;border-radius:9px;display:grid;place-items:center;padding:0 5px}
-#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:96px;padding:11px 16px;border-radius:14px;background:var(--ink);color:var(--bg);font-weight:600;font-size:14px;display:none;z-index:30;max-width:90vw;text-align:center}
-</style>
-<nav class="tabs">
-  <button data-tab="home" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Главная</button>
-  <button data-tab="chats"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>Переписки<span class="badge" id="tabBadge" hidden>0</span></button>
-  <button data-tab="info"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h11l5 5v11H4z"/><path d="M8 13h8M8 17h5M14 4v5h5"/></svg>Справочник</button>
-</nav>
+<div id="app"><div class="mobhead"><b>SAVDO <span>AI</span></b></div><main><p class="empty">Загрузка…</p></main></div>
+<dialog></dialog>
 <div id="toast"></div>
-
 <script>
 {
 const API = "https://plvitbkrktpxmdkavjkv.supabase.co/functions/v1/miniapp-api";
 const tg = window.Telegram && Telegram.WebApp && Telegram.WebApp.initData ? Telegram.WebApp : null;
-if (tg) { tg.ready(); tg.expand(); document.documentElement.dataset.theme = tg.colorScheme; try { tg.setHeaderColor("bg_color"); } catch (e) {} }
-const $ = (id) => document.getElementById(id);
-const S = { chat: null, draftId: null, filter: "all", chats: [] };
-const MODES = { draft: ["Черновики", "Агент присылает ответы вам в Telegram, клиенту ничего не уходит."], live: ["Сам отвечает", "Агент сразу отвечает клиентам в Direct. Сложные вопросы передаёт вам."], off: ["Выключен", "Агент молчит, сообщения только сохраняются."] };
-const SNIPS = [["Товар", "\nТовар: название — цена — что входит"], ["Доставка", "\nДоставка: куда, сколько стоит, сроки"], ["Оплата", "\nОплата: наличные, Click, Payme…"], ["Возврат", "\nВозврат: условия и сроки"], ["Гарантия", "\nГарантия: срок"], ["График", "\nГрафик: дни и часы работы"]];
-const COLORS = ["#ff5a1f", "#1f8bff", "#12a150", "#8a4dff", "#e8890c", "#e0336b"];
-const haptic = (t) => { try { tg && tg.HapticFeedback.notificationOccurred(t); } catch (e) {} };
+if (tg) { tg.ready(); tg.expand(); try { tg.setHeaderColor("#f6f7fb"); tg.setBackgroundColor("#edf0f7"); } catch (e) {} }
+const $ = (s) => document.querySelector(s), dlg = $("dialog");
+const esc = (s) => String(s ?? "").replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;");
+const paths = ["M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z", "M4 17H2V4h20v13H10l-6 4zM7 9h10M7 12h6", "M5 7h14l2 14H3zM9 9V5a3 3 0 016 0v4", "M3 10v11h18V10M2 10l2-7h16l2 7q-3 4-5 0-3 4-5 0-3 4-5 0-3 4-5 0M9 21v-7h6v7", "M8 3h8q5 0 5 5v8q0 5-5 5H8q-5 0-5-5V8q0-5 5-5M16 12a4 4 0 11-8 0 4 4 0 018 0M17 7h.1", "M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5q-6-2-10 1v14", "M5 7h14q2 0 2 2v10H3V9q0-2 2-2M12 7V3M8 12v2M16 12v2", "M3 12a9 9 0 109-9 9 9 0 00-9 9M12 7v5l4 2", "M2 8l10-5 10 5-10 5zM5 10v6q7 6 14 0v-6M22 8v8", "M4 6h16M4 12h16M4 18h16", "M3 12L21 4l-4 16-6-5 6-7-9 6z", "M15 6l-6 6 6 6"];
+const icon = (i, n = 19) => `<svg width="${n}" height="${n}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${paths[i]}"/></svg>`;
+const COLORS = ["#6d56ec", "#18b498", "#ed9046", "#3986ec"];
+const MODES = { draft: ["Черновики", "Ответы агента приходят вам, клиенту ничего не уходит"], live: ["Автоответы", "Агент сам отвечает клиентам в Direct"], off: ["Выключен", "Агент молчит, сообщения только сохраняются"] };
+const SNIPS = [["Товар", "Товар: название — цена — что входит"], ["Доставка", "Доставка: куда, сколько стоит, сроки"], ["Оплата", "Оплата: наличные, Click, Payme…"], ["Возврат", "Возврат: условия и сроки"], ["Гарантия", "Гарантия: срок"], ["График", "График: дни и часы работы"]];
+const NAV = [["home", 0, "Обзор"], ["chats", 1, "Диалоги"], ["train", 8, "Обучение"], ["base", 5, "База"], ["more", 9, "Ещё"]];
+const S = { page: "home", shop: null, link: null, stats: null, chats: [], chat: null, msgs: [], draftId: null, filter: "all", q: "", ex: [], editId: null, role: "buyer", turns: [], lastQ: "", lastA: "" };
+let timer;
 
-function toast(t) { const e = $("toast"); e.textContent = t; e.style.display = "block"; clearTimeout(toast.t); toast.t = setTimeout(() => e.style.display = "none", 2600); }
+function toast(s) { const t = $("#toast"); t.textContent = s; t.style.display = "block"; clearTimeout(timer); timer = setTimeout(() => t.style.display = "none", 2800); }
+const haptic = (t) => { try { tg && tg.HapticFeedback.notificationOccurred(t); } catch (e) {} };
+const btn = (t, a, c = "", v = "") => `<button type="button" class="${c}" data-a="${a}"${v !== "" ? ` data-v="${esc(v)}"` : ""}>${t}</button>`;
 
 async function api(action, extra = {}) {
   const r = await fetch(API, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ initData: tg ? tg.initData : "", action, ...extra }) });
@@ -176,155 +97,178 @@ async function api(action, extra = {}) {
   return j;
 }
 
-function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+function el(html) { const t = document.createElement("template"); t.innerHTML = html.trim(); return t.content.firstChild; }
 function when(s) { const d = new Date(s), n = new Date(); return d.toDateString() === n.toDateString() ? d.toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" }) : d.toLocaleDateString("ru-RU", { day: "numeric", month: "short" }); }
-function color(id) { let h = 0; for (const c of id) h = (h * 31 + c.charCodeAt(0)) | 0; return COLORS[Math.abs(h) % COLORS.length]; }
-const cname = (id) => "Клиент " + id.slice(-4);
+const cname = (id) => "Клиент " + String(id).slice(-4);
+const needs = (c) => c.waiting || c.drafts > 0;
+function status(c) { return c.waiting ? '<span class="badge orange">Менеджеру</span>' : c.drafts ? '<span class="badge">Черновик</span>' : c.paused ? '<span class="badge">Пауза</span>' : '<span class="badge green">Обработан</span>'; }
+function pop(title, html) { dlg.innerHTML = `<div class="row between"><h2>${esc(title)}</h2>${btn("Закрыть", "close", "plain")}</div>` + html; if (!dlg.open) dlg.showModal(); }
 
-function tab(name) {
-  document.querySelectorAll(".tabs button").forEach((b) => b.classList.toggle("on", b.dataset.tab === name));
-  document.querySelectorAll(".screen").forEach((s) => s.classList.toggle("on", s.id === name));
-  if (name === "chats") loadChats();
-  window.scrollTo(0, 0);
+function plot(days) {
+  const w = 545, h = 150, top = Math.max(4, Math.ceil(Math.max(...days.map((d) => d[0])) / 4) * 4);
+  const line = (vals, c) => {
+    const pts = vals.map((v, i) => [i * w / 6, h - h * v / top]);
+    let p = "M0 " + pts[0][1];
+    pts.slice(1).forEach(([x, y], j) => { const m = (x + pts[j][0]) / 2; p += ` C${m} ${pts[j][1]} ${m} ${y} ${x} ${y}`; });
+    return `<path fill="none" stroke="${c}" stroke-width="3" d="${p}"/>` + pts.map(([x, y], i) => `<circle cx="${x}" cy="${y}" r="3.5" fill="${c}" stroke="#fff"><title>${vals[i]}</title></circle>`).join("");
+  };
+  const grid = [0, 1, 2, 3, 4].map((i) => `<path stroke="#e6e8f0" stroke-dasharray="4 4" d="M0 ${h * i / 4}h${w}"/><text x="-10" text-anchor="end" y="${h * i / 4 + 4}">${top * (4 - i) / 4}</text>`).join("");
+  const labels = days.map((_, i) => `<text x="${w * i / 6}" y="${h + 26}" text-anchor="middle">${new Date(Date.now() - (6 - i) * 86400000).toLocaleDateString("ru-RU", { day: "numeric", month: "short" }).replace(".", "")}</text>`).join("");
+  return `<svg class="plot" viewBox="-34 -12 602 ${h + 44}" preserveAspectRatio="none" font-size="13" fill="#74798e">${grid}${line(days.map((d) => d[0]), COLORS[0])}${line(days.map((d) => d[1]), COLORS[1])}${labels}</svg>`;
 }
-document.querySelectorAll(".tabs button").forEach((b) => b.onclick = () => { tab(b.dataset.tab); try { tg && tg.HapticFeedback.selectionChanged(); } catch (e) {} });
 
-function showMode(m) {
-  document.querySelectorAll("#seg button").forEach((b) => b.classList.toggle("on", b.dataset.m === m));
-  $("mdesc").textContent = MODES[m][1];
-  $("modePill").textContent = "Агент: " + MODES[m][0].toLowerCase();
-  $("modeDot").style.background = m === "live" ? "#7dffb0" : m === "draft" ? "#ffe27a" : "#ccc";
+function threads(items) {
+  if (!items.length) return '<p class="empty">Здесь пока пусто</p>';
+  return items.map((c) => {
+    const l = c.last, prev = (l.direction === "out" ? (l.status === "draft" ? "Черновик · " : "Вы · ") : "") + (l.text || "");
+    return `<button class="thread" data-a="open" data-v="${esc(c.chat)}"><b>${cname(c.chat)}${status(c)}</b><p>${esc(prev)}</p><span><small>Instagram</small><small>${when(l.created_at)}</small></span></button>`;
+  }).join("");
 }
-document.querySelectorAll("#seg button").forEach((b) => b.onclick = async () => {
-  const m = b.dataset.m, prev = document.querySelector("#seg .on")?.dataset.m;
-  showMode(m);
-  try { await api("mode", { mode: m }); haptic("success"); toast("Режим: " + MODES[m][0]); } catch (e) { showMode(prev); toast(e.message); }
+
+function pageHome() {
+  const sh = S.shop, l = S.link, d = S.stats?.days || Array.from({ length: 7 }, () => [0, 0, 0]);
+  const sum = (i) => d.reduce((a, x) => a + x[i], 0), waitN = S.chats.filter(needs).length;
+  let h = "";
+  if (!l || (sh.setup_step != null && sh.setup_step < 5)) {
+    h += `<section class="welcome"><div class="welcomeTitle"><small>SAVDO AI &nbsp;/&nbsp; TELEGRAM</small><h2>${l ? "Ответьте на вопросы бота" : "Подключите Instagram"}</h2><p>${l ? `Бот задаёт 5 вопросов о магазине: доставка, оплата, возврат, гарантия, график. Отвечено: ${sh.setup_step} из 5.` : "Агент начнёт готовить ответы клиентам, как только вы подключите профиль магазина."}</p><div class="ribbon" aria-hidden="true">${Array.from({ length: 28 }, (_, i) => `<i style="transform:rotate(${i * 4}deg) translateX(${i * 1.05}px)"></i>`).join("")}</div></div><div class="tools">${l ? btn("Обучение агента", "go", "primary", "train") : btn(icon(4) + " Подключить Instagram", "connect", "primary")}${btn("+ Товары и доставка", "go", "", "base")}</div></section>`;
+  }
+  h += `<div class="grid">` + [["Диалоги за 7 дней", sum(0), 1], ["Ответил агент", sum(1), 6], ["Менеджеру", sum(2), 7], ["Ждут сейчас", waitN, 1]].map(([t, v, ic], i) => `<section class="metric"><div class="label"><span class="tile" style="background:${COLORS[i]}17;color:${COLORS[i]}">${icon(ic, 16)}</span>${t}</div><div class="big">${v}</div></section>`).join("") + `</div>`;
+  h += `<section><div class="row between"><h2>Динамика диалогов</h2><small>7 дней</small></div><div class="legend"><span><i class="dot" style="background:${COLORS[0]}"></i>Все диалоги</span><span><i class="dot" style="background:${COLORS[1]}"></i>Ответил агент</span></div>${plot(d)}</section>`;
+  h += `<section class="wide"><div class="row between"><h2>Ждут ответа · ${waitN}</h2>${btn("Все диалоги", "go", "plain", "chats")}</div>${threads(S.chats.filter(needs).slice(0, 5))}</section>`;
+  return h;
+}
+
+function pageChats() {
+  if (S.chat) return pageChat();
+  const q = S.q.toLowerCase();
+  const items = S.chats.filter((c) => (S.filter === "all" || (S.filter === "wait" ? c.waiting : c.drafts > 0)) && (!q || (cname(c.chat) + " " + (c.last.text || "")).toLowerCase().includes(q)));
+  return `<section><div class="tools" style="margin-top:0"><input id="q" placeholder="Поиск по сообщениям" value="${esc(S.q)}"></div><div class="chips">${[["all", "Все · " + S.chats.length], ["wait", "Менеджеру"], ["draft", "Черновики"]].map(([k, t]) => `<button data-a="filter" data-v="${k}" style="${S.filter === k ? "background:#6351e8;color:#fff" : ""}">${t}</button>`).join("")}</div>${threads(items)}</section>`;
+}
+
+function pageChat() {
+  const c = S.chats.find((x) => x.chat === S.chat) || { chat: S.chat };
+  const draft = [...S.msgs].reverse().find((m) => m.status === "draft");
+  if (S.draftId == null && draft) S.draftId = draft.id;
+  let h = `<div class="row">${btn(icon(11), "back", "plain")}<div><h2>${cname(c.chat)}</h2><small>Instagram Direct</small></div></div>`;
+  if (c.paused) h += `<div class="warn wide"><span style="flex:1">Агент молчит в этом чате</span>${btn("Вернуть агента", "resume", "primary")}</div>`;
+  h += '<div class="chat">' + S.msgs.filter((m) => m.status !== "replaced" && m.status !== "draft").map((m) => `<div class="turn${m.direction === "out" ? " mine" : ""}">${esc(m.text)}<small>${when(m.created_at)}</small></div>`).join("") + "</div>";
+  h += `<section><h3>${draft ? "✨ Черновик агента" : "Ваш ответ"}</h3><textarea id="reply" placeholder="Напишите ответ клиенту">${esc(draft ? draft.text : "")}</textarea><div class="tools">${btn("Отправить клиенту", "send", "primary")}</div><small>${draft ? "Исправьте при необходимости — агент запомнит вашу версию." : "Ответ уйдёт в Instagram и станет примером для агента."}</small></section>`;
+  return h;
+}
+
+function pageTrain() {
+  const seller = S.role === "seller";
+  let h = `<section><div class="row between"><h2>Тренировка продаж</h2><span class="badge">Без отправки клиентам</span></div><p class="muted">${seller ? "Агент играет покупателя, вы отвечаете как продавец. Ваши ответы можно сохранить как примеры." : "Вы пишете как покупатель, агент отвечает. Если ответ неудачный — исправьте и сохраните."}</p><div class="tools">${btn("Я покупатель", "role", seller ? "" : "primary", "buyer")}${btn("Я продавец", "role", seller ? "primary" : "", "seller")}${btn("Заново", "reset", "plain")}</div>`;
+  h += `<div class="log" id="log">${S.turns.length ? S.turns.map((t) => `<div class="turn${t.me ? " mine" : ""}"><small style="margin:0 0 3px">${t.me ? "Вы" : "Агент"} · ${(t.me ? !seller : seller) ? "покупатель" : "продавец"}</small>${esc(t.text)}${t.manager ? '<small>→ позвал бы менеджера</small>' : ""}</div>`).join("") : `<p class="muted">${seller ? "Нажмите «Отправить», и агент задаст первый вопрос покупателя." : "Спросите о цене, доставке или наличии, как спросил бы клиент."}</p>`}</div>`;
+  h += `<textarea id="utter" maxlength="900" placeholder="${seller ? "Ваш ответ покупателю" : "Сколько стоит? Есть доставка?"}"></textarea><div class="tools">${btn(seller && !S.turns.length ? "Начать" : "Отправить в тренировку", "speak", "primary")}</div></section>`;
+  h += `<section class="wide"><h2>${S.editId ? "Изменить пример" : "Сохранить пример"}</h2><p class="muted">Агент повторяет тон и факты из этих примеров во всех диалогах.</p><label><small>Вопрос покупателя</small><textarea id="lq" maxlength="900">${esc(S.lastQ)}</textarea></label><label><small>Правильный ответ</small><textarea id="la" maxlength="900">${esc(S.lastA)}</textarea></label><div class="tools">${btn(S.editId ? "Сохранить изменения" : "Добавить в примеры", "remember", "primary")}${S.editId ? btn("Отмена", "cancelEdit") : ""}</div></section>`;
+  h += `<section class="wide"><h2>Примеры · ${S.ex.length}</h2>${S.ex.length ? S.ex.map((x) => `<details><summary>${esc(x.client_text)}</summary><p>${esc(x.owner_text)}</p><div class="row"><small>${{ training: "Тренировка", telegram: "Ответ в Telegram", instagram: "Ответ в Instagram", app: "Ответ в приложении" }[x.source] || "Пример"} · ${when(x.created_at)}</small></div><div class="tools">${btn("Изменить", "editEx", "", x.id)}${btn("Удалить", "delEx", "plain", x.id)}</div></details>`).join("") : '<p class="empty">Пока нет примеров. Они появятся, когда вы ответите клиенту или сохраните пример здесь.</p>'}</section>`;
+  return h;
+}
+
+function pageBase() {
+  const sh = S.shop;
+  return `<section><h2>Справочник магазина</h2><p class="muted">Агент берёт цены, наличие и условия только отсюда. Добавьте раздел:</p><div class="chips">${SNIPS.map(([n], i) => btn("+ " + n, "snip", "", i)).join("")}</div><textarea id="info" style="min-height:48dvh">${esc(sh.shop_info)}</textarea><div class="row between"><small id="len">${(sh.shop_info || "").length} / 20 000</small></div><div class="tools">${btn("Сохранить", "save", "primary")}</div></section><section class="wide"><div class="row between"><h2>Примеры ответов</h2>${btn("Открыть", "go", "plain", "train")}</div><p class="muted">${S.ex.length} примеров из ваших ответов и тренировок.</p></section>`;
+}
+
+function pageAgent() {
+  const m = S.shop.mode;
+  return `<section><h2>Режим агента</h2>${Object.entries(MODES).map(([k, [t, d]]) => `<button class="mode${m === k ? " on" : ""}" data-a="mode" data-v="${k}"><span><b>${t}</b><br><small>${d}</small></span>${m === k ? '<span class="badge green">Включён</span>' : ""}</button>`).join("")}</section><section class="wide"><h2>Как агент общается</h2><p><b>Русский и узбекский.</b> Отвечает на языке клиента, сохраняет кириллицу или латиницу.</p><p><b>Если данных нет.</b> Уточняет детали и зовёт вас — диалог появляется в «Менеджеру».</p><p><b>Честно.</b> Не придумывает цены и наличие. На прямой вопрос «вы бот?» отвечает, что он ИИ-помощник.</p><p><b>Учится у вас.</b> Каждый ваш ответ клиенту становится примером.</p></section>`;
+}
+
+function pageInsta() {
+  const l = S.link;
+  return `<section><h2>Instagram Direct</h2><p>${l ? `Профиль <b>@${esc(l.ig_username)}</b> — ${l.subscribed ? '<span class="badge green">сообщения подключены</span>' : '<span class="badge orange">ожидается подписка</span>'}${l.expires_at ? `<br><small>Доступ Meta до ${new Date(l.expires_at).toLocaleDateString("ru-RU")}</small>` : ""}` : "Профиль не подключён."}</p><div class="tools">${btn(icon(4) + (l ? " Переподключить" : " Подключить Instagram"), "connect", "primary")}</div><small>Вход через Meta. Пароль от Instagram мы не видим и не храним.</small></section>`;
+}
+
+function pageMore() {
+  return `<section><h2>Все разделы</h2><div class="sheet">${[["Обзор", 0, "home"], ["Диалоги", 1, "chats"], ["Обучение", 8, "train"], ["База знаний", 5, "base"], ["ИИ-агент", 6, "agent"], ["Instagram", 4, "insta"]].map(([t, i, p]) => btn(icon(i) + t, "go", "", p)).join("")}${btn(icon(2) + "Заказы · скоро", "soon")}${btn(icon(7) + "История · скоро", "soon")}</div></section>`;
+}
+
+const TITLES = { home: "Обзор", chats: "Диалоги", train: "Обучение", base: "База знаний", agent: "ИИ-агент", insta: "Instagram", more: "Ещё" };
+function render() {
+  const sh = S.shop, waitN = S.chats.filter(needs).length;
+  const nav = `<footer class="mobnav">${NAV.map(([p, ic, t]) => `<button class="${S.page === p || (p === "more" && ["agent", "insta"].includes(S.page)) ? "active" : ""}" data-a="go" data-v="${p}">${icon(ic, 21)}${t}${p === "chats" && waitN ? `<span class="nb">${waitN}</span>` : ""}</button>`).join("")}</footer>`;
+  const head = `<div class="mobhead"><b>SAVDO <span>AI</span></b>${sh ? btn(esc(S.link ? "@" + S.link.ig_username : "Мой магазин") + " ▾", "go", "", "insta") : ""}</div>`;
+  if (!sh) { $("#app").innerHTML = head + `<main><section><p>${esc(S.error || "Загрузка…")}</p></section></main>`; return; }
+  const body = { home: pageHome, chats: pageChats, train: pageTrain, base: pageBase, agent: pageAgent, insta: pageInsta, more: pageMore }[S.page]();
+  const title = S.page === "chats" && S.chat ? "" : `<div class="row between" style="margin-bottom:10px"><h1>${TITLES[S.page]}</h1><span class="badge ${sh.mode === "live" ? "green" : sh.mode === "off" ? "orange" : ""}">${MODES[sh.mode][0]}</span></div>`;
+  $("#app").innerHTML = head + `<main>${title}${body}</main>` + nav;
+  const log = $("#log"); if (log) log.scrollTop = log.scrollHeight;
+}
+
+async function loadAll() {
+  try {
+    const [me, ch, ex] = await Promise.all([api("me"), api("chats"), api("examples")]);
+    Object.assign(S, { shop: me.shop, link: me.link, stats: me.stats, chats: ch.chats, ex: ex.examples });
+  } catch (e) { S.error = e.message; }
+  render();
+}
+async function openChat(id) {
+  S.page = "chats"; S.chat = id; S.draftId = null; S.msgs = []; render();
+  if (tg) tg.BackButton.show();
+  try { S.msgs = (await api("chat", { chat: id })).messages; } catch (e) { toast(e.message); }
+  render(); scrollTo(0, document.body.scrollHeight);
+}
+function back() { S.chat = null; if (tg) tg.BackButton.hide(); render(); loadAll(); }
+if (tg) tg.BackButton.onClick(back);
+
+document.addEventListener("input", (e) => {
+  if (e.target.id === "info") $("#len").textContent = e.target.value.length + " / 20 000";
+  if (e.target.id === "q") { S.q = e.target.value; const pos = e.target.selectionStart; render(); const q = $("#q"); q.focus(); q.setSelectionRange(pos, pos); }
+});
+document.addEventListener("click", async (e) => {
+  const b = e.target.closest("[data-a]"); if (!b) return;
+  const a = b.dataset.a, v = b.dataset.v;
+  try {
+    if (a === "close") return dlg.close();
+    if (a === "go") { S.page = v; S.chat = null; S.editId = null; if (tg) tg.BackButton.hide(); render(); scrollTo(0, 0); return; }
+    if (a === "soon") return toast("Этот раздел появится на следующем этапе");
+    if (a === "filter") { S.filter = v; return render(); }
+    if (a === "open") return openChat(v);
+    if (a === "back") return back();
+    if (a === "connect") { const { url } = await api("connect"); tg ? tg.openLink(url) : (location.href = url); return toast("Войдите в Instagram в открывшемся окне"); }
+    if (a === "mode") { const prev = S.shop.mode; S.shop.mode = v; render(); try { await api("mode", { mode: v }); haptic("success"); toast("Режим: " + MODES[v][0]); } catch (x) { S.shop.mode = prev; render(); throw x; } return; }
+    if (a === "snip") { const t = $("#info"); t.value = t.value.trimEnd() + (t.value.trim() ? "\n" : "") + SNIPS[+v][1]; t.focus(); $("#len").textContent = t.value.length + " / 20 000"; return; }
+    if (a === "save") { b.disabled = true; const val = $("#info").value; try { await api("info", { shop_info: val }); S.shop.shop_info = val; haptic("success"); toast("Справочник сохранён ✅"); } finally { b.disabled = false; } return; }
+    if (a === "resume") { await api("resume", { chat: S.chat }); const c = S.chats.find((x) => x.chat === S.chat); if (c) c.paused = false; render(); return toast("Агент снова отвечает"); }
+    if (a === "send") {
+      const text = $("#reply").value.trim(); if (!text) return toast("Напишите ответ");
+      b.disabled = true;
+      try { await api("send", { chat: S.chat, text, draft_id: S.draftId ?? null }); haptic("success"); toast("Отправлено клиенту ✅"); S.chats = (await api("chats")).chats; S.ex = (await api("examples")).examples; await openChat(S.chat); }
+      finally { b.disabled = false; }
+      return;
+    }
+    if (a === "role") { if (S.role === v) return; S.role = v; S.turns = []; S.lastQ = S.lastA = ""; return render(); }
+    if (a === "reset") { S.turns = []; S.lastQ = S.lastA = ""; return render(); }
+    if (a === "speak") {
+      const seller = S.role === "seller", text = $("#utter").value.trim();
+      if (!text && !(seller && !S.turns.length)) return toast("Напишите сообщение");
+      const turns = text ? [...S.turns, { me: true, text }] : [{ me: true, text: "(начни разговор как покупатель)" }];
+      b.disabled = true; b.textContent = "Агент думает…";
+      try {
+        const r = await api("practice", { role: S.role, turns });
+        S.turns = [...(text ? turns : []), { me: false, text: r.text, manager: r.manager }].slice(-20);
+        if (seller) { const qs = S.turns.filter((t) => !t.me); S.lastQ = qs.length ? qs[qs.length - 1].text : ""; S.lastA = ""; if (text && S.turns.length >= 3) { S.lastQ = S.turns[S.turns.length - 3].text; S.lastA = text; } }
+        else { S.lastQ = text; S.lastA = r.text; }
+      } finally { render(); }
+      return;
+    }
+    if (a === "remember") {
+      const q = $("#lq").value.trim(), ans = $("#la").value.trim(); if (!q || !ans) return toast("Заполните вопрос и ответ");
+      await api("example_save", { id: S.editId, client_text: q, owner_text: ans });
+      S.editId = null; S.lastQ = S.lastA = ""; S.ex = (await api("examples")).examples; haptic("success"); render(); return toast("Пример сохранён — агент будет так отвечать");
+    }
+    if (a === "cancelEdit") { S.editId = null; S.lastQ = S.lastA = ""; return render(); }
+    if (a === "editEx") { const x = S.ex.find((y) => String(y.id) === v); if (!x) return; S.editId = x.id; S.lastQ = x.client_text; S.lastA = x.owner_text; render(); $("#lq").scrollIntoView({ block: "center" }); return; }
+    if (a === "delEx") {
+      return pop("Удалить пример?", `<p>Агент перестанет на него опираться. Это нельзя отменить.</p><div class="tools">${btn("Удалить", "delExYes", "primary", v)}${btn("Отмена", "close")}</div>`);
+    }
+    if (a === "delExYes") { dlg.close(); await api("example_delete", { id: +v }); S.ex = S.ex.filter((y) => String(y.id) !== v); render(); return toast("Пример удалён"); }
+  } catch (x) { haptic("error"); toast(x.message); }
 });
 
-async function loadMe() {
-  try {
-    const { shop, link, stats } = await api("me");
-    const nm = link ? "@" + link.ig_username : shop.id;
-    $("shopName").textContent = nm;
-    $("shopAva").textContent = (link ? link.ig_username : shop.id)[0].toUpperCase();
-    showMode(shop.mode);
-    $("sIn").textContent = stats?.incoming ?? 0;
-    $("sAgent").textContent = stats?.agent ?? 0;
-    $("sWait").textContent = stats?.waiting ?? 0;
-    $("waitAlert").hidden = !stats?.waiting;
-    $("waitN").textContent = stats?.waiting ?? 0;
-    $("tabBadge").hidden = !stats?.waiting;
-    $("tabBadge").textContent = stats?.waiting ?? 0;
-    $("igName").textContent = link ? "@" + link.ig_username : "Instagram не подключён";
-    $("igState").textContent = link ? (link.subscribed ? "Сообщения подключены" : "Ожидается подписка") + (link.expires_at ? " · до " + new Date(link.expires_at).toLocaleDateString("ru-RU") : "") : "Подключите, чтобы агент отвечал в Direct";
-    $("connect").textContent = link ? "Переподключить" : "Подключить Instagram";
-    const step = shop.setup_step;
-    $("setupCard").hidden = step == null || step >= 5;
-    if (step != null && step < 5) { $("setupText").textContent = `Ответьте боту на вопросы: ${step} из 5`; $("setupBar").style.width = step * 20 + "%"; }
-    $("infoText").value = shop.shop_info || "";
-    infoLen();
-  } catch (e) { $("shopName").textContent = e.message; }
-}
-
-$("waitAlert").onclick = () => { S.filter = "wait"; setFilter(); tab("chats"); };
-$("connect").onclick = async () => {
-  try { const { url } = await api("connect"); tg ? tg.openLink(url) : (location.href = url); toast("Войдите в Instagram в открывшемся окне"); } catch (e) { toast(e.message); }
-};
-
-for (const [n, t] of SNIPS) { const b = el("button", null, "+ " + n); b.onclick = () => { const a = $("infoText"); a.value = a.value.trimEnd() + t; a.focus(); a.setSelectionRange(a.value.length, a.value.length); infoLen(); }; $("snips").append(b); }
-function infoLen() { $("infoLen").textContent = $("infoText").value.length.toLocaleString("ru-RU") + " / 20 000 символов"; }
-$("infoText").oninput = infoLen;
-$("saveInfo").onclick = async () => {
-  $("saveInfo").disabled = true;
-  try { await api("info", { shop_info: $("infoText").value }); haptic("success"); toast("Справочник сохранён ✅"); } catch (e) { toast(e.message); }
-  $("saveInfo").disabled = false;
-};
-
-function setFilter() { document.querySelectorAll("#filters button").forEach((b) => b.classList.toggle("on", b.dataset.f === S.filter)); }
-document.querySelectorAll("#filters button").forEach((b) => b.onclick = () => { S.filter = b.dataset.f; setFilter(); renderChats(); });
-
-async function loadChats() {
-  if (!S.chats.length) $("chatList").replaceChildren(el("div", "empty", "Загрузка…"));
-  try { S.chats = (await api("chats")).chats; renderChats(); } catch (e) { $("chatList").replaceChildren(el("div", "empty", e.message)); }
-}
-function renderChats() {
-  const list = $("chatList");
-  const items = S.chats.filter((c) => S.filter === "all" || (S.filter === "wait" ? c.waiting : c.drafts > 0));
-  list.replaceChildren();
-  if (!items.length) return list.append(el("div", "empty", S.filter === "all" ? "Пока никто не написал" : "Здесь пусто 👌"));
-  for (const c of items) {
-    const b = el("button", "citem");
-    const av = el("div", "cava", c.chat.slice(-2)); av.style.background = color(c.chat);
-    const body = el("div", "grow");
-    const l1 = el("div", "cline"); l1.append(el("b", null, cname(c.chat)), el("span", "soft", when(c.last.created_at)));
-    const l2 = el("div", "cline"); l2.append(el("div", "cprev", (c.last.direction === "out" ? (c.last.status === "draft" ? "Черновик: " : "Вы: ") : "") + (c.last.text || "")));
-    if (c.waiting) l2.append(el("span", "tag w", "ждёт вас"));
-    else if (c.drafts) l2.append(el("span", "tag d", "черновик"));
-    else if (c.paused) l2.append(el("span", "tag", "пауза"));
-    body.append(l1, l2); b.append(av, body);
-    b.onclick = () => openChat(c);
-    list.append(b);
-  }
-}
-
-function closeChat() { $("chatView").classList.remove("on"); S.chat = null; if (tg) tg.BackButton.hide(); loadChats(); loadMe(); }
-$("back").onclick = closeChat;
-if (tg) tg.BackButton.onClick(closeChat);
-
-function editDraft(m) { S.draftId = m.id; $("reply").value = m.text || ""; $("editing").hidden = false; grow(); $("reply").focus(); }
-
-async function openChat(c) {
-  S.chat = c.chat; S.draftId = null; $("reply").value = ""; $("editing").hidden = true;
-  $("cvName").textContent = cname(c.chat); $("cvAva").textContent = c.chat.slice(-2); $("cvAva").style.background = color(c.chat);
-  $("chatView").classList.add("on"); if (tg) tg.BackButton.show();
-  const pb = $("pauseBox"); pb.replaceChildren();
-  if (c.paused) {
-    const bn = el("div", "banner"); bn.append(el("span", "grow", "Агент молчит в этом чате"));
-    const r = el("button", null, "Вернуть агента");
-    r.onclick = async () => { try { await api("resume", { chat: c.chat }); pb.replaceChildren(); toast("Агент снова отвечает"); } catch (e) { toast(e.message); } };
-    bn.append(r); pb.append(bn);
-  }
-  const box = $("msgs"); box.replaceChildren(el("div", "empty", "Загрузка…"));
-  try {
-    const { messages } = await api("chat", { chat: c.chat });
-    box.replaceChildren();
-    for (const m of messages) {
-      if (m.status === "replaced") continue;
-      if (m.status === "draft") {
-        const d = el("div", "draft");
-        d.append(el("div", "lab", "✨ Черновик агента"), el("div", null, m.text || ""));
-        const acts = el("div", "acts");
-        const ok = el("button", "btn", "Отправить"); ok.onclick = () => send(m.text, m.id);
-        const ed = el("button", "btn sec", "Исправить"); ed.onclick = () => editDraft(m);
-        acts.append(ok, ed); d.append(acts); box.append(d);
-        continue;
-      }
-      const d = el("div", "msg" + (m.direction === "out" ? " out" : ""), m.text || "");
-      d.append(el("small", null, when(m.created_at)));
-      box.append(d);
-    }
-    box.scrollTop = box.scrollHeight;
-  } catch (e) { box.replaceChildren(el("div", "empty", e.message)); }
-}
-
-async function send(text, draftId) {
-  text = (text || "").trim();
-  if (!text || !S.chat) return;
-  $("send").disabled = true;
-  try {
-    await api("send", { chat: S.chat, text, draft_id: draftId ?? null });
-    haptic("success"); toast("Отправлено клиенту ✅");
-    $("reply").value = ""; grow();
-    const c = S.chats.find((x) => x.chat === S.chat) || { chat: S.chat };
-    await openChat({ ...c, paused: false });
-  } catch (e) { haptic("error"); toast(e.message); }
-  $("send").disabled = false;
-}
-$("send").onclick = () => send($("reply").value, S.draftId);
-function grow() { const a = $("reply"); a.style.height = "auto"; a.style.height = Math.min(a.scrollHeight, 130) + "px"; }
-$("reply").oninput = grow;
-
-loadMe();
+loadAll();
 }
 </script>
 </body>
