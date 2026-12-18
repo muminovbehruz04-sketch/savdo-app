@@ -205,7 +205,7 @@ function readAI() {
 const sumFmt = (n) => (Number(n) || 0).toLocaleString("ru-RU") + " сум";
 const TXK = { topup: "Пополнение", bonus: "Подарок", activation: "Подключение тарифа", refund: "Возврат", correction: "Корректировка" };
 function aiSection() {
-  if (!S.ai) return "";
+  if (!S.ai || !S.ai.tariffs) return "";
   const a = S.ai, st = a.settings, d = S.aiDraft || (S.aiDraft = { ...st });
   const cur = a.tariffs.find((t) => t.id === st.tariff), price = cur ? cur.price_reply * (st.check_model ? 2 : 1) : 0;
   const all = a.models, paid = st.tariffs_paid || [];
