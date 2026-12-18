@@ -202,6 +202,7 @@ function readAI() {
   const d = S.aiDraft; if (!d) return;
   if ($("#rm")) d.reply_model = $("#rm").value || null;
   if ($("#tm")) d.train_model = $("#tm").value || null;
+  if ($("#cm")) d.check_model = $("#cm").value || null;
   if ($("#lim")) d.monthly_limit_usd = $("#lim").value.trim().replace(",", ".");
 }
 function aiSection() {
@@ -211,6 +212,8 @@ function aiSection() {
   return `<section class="wide"><div class="row between"><h2>Модель и стиль</h2><span class="badge${lim != null && a.spent >= lim ? " orange" : ""}">${usd(a.spent)}${lim != null ? " из " + usd(lim) : ""} в этом месяце</span></div>
 <label style="display:block;margin-top:10px"><small>Модель для ответов клиентам</small>${modelSelect("rm", all, d.reply_model, a.defaults.reply, all)}</label>
 <label style="display:block;margin-top:10px"><small>Модель для обучения и тренировки</small>${modelSelect("tm", all, d.train_model, a.defaults.train, all)}</label>
+<label style="display:block;margin-top:10px"><small>Совместная работа: вторая модель проверяет ответ</small><select id="cm" style="width:100%;margin-top:4px"><option value="">Выключено — отвечает одна модель</option>${all.map((m) => `<option value="${esc(m.id)}"${m.id === d.check_model ? " selected" : ""}>${esc(m.label)} проверяет · ${per1k(m)}</option>`).join("")}</select></label>
+<p class="muted" style="margin:4px 0 0">Вместе: первая модель пишет, вторая сверяет со справочником и исправляет. Надёжнее, но каждый ответ стоит как два.</p>
 <p style="margin:14px 0 0"><small>Длина ответа</small></p>${seg("style_length", LEN, d.style_length)}
 <p style="margin:8px 0 0"><small>Тон</small></p>${seg("style_tone", TONE, d.style_tone)}
 <p style="margin:8px 0 0"><small>Язык, если клиент пишет непонятно</small></p>${seg("style_lang", LANG, d.style_lang)}
@@ -247,6 +250,7 @@ function pagePlatform() {
 <p><small>${esc(x.id)} · ${MODES[x.mode] ? MODES[x.mode][0] : esc(x.mode)} · ${LEN[x.style_length] || ""}, ${TONE[x.style_tone] || ""}</small></p>
 <label style="display:block"><small>Ответы</small><select id="sr${i}" style="width:100%;margin-top:4px">${opts(x.reply_model, "По умолчанию")}</select></label>
 <label style="display:block;margin-top:8px"><small>Обучение</small><select id="st${i}" style="width:100%;margin-top:4px">${opts(x.train_model, "По умолчанию")}</select></label>
+<label style="display:block;margin-top:8px"><small>Проверка второй моделью</small><select id="sc${i}" style="width:100%;margin-top:4px">${opts(x.check_model, "Выключена")}</select></label>
 <label style="display:block;margin-top:8px"><small>Лимит в месяц, $</small><input id="sl${i}" inputmode="decimal" value="${esc(x.monthly_limit_usd ?? "")}" placeholder="без лимита"></label>
 <div class="tools">${btn("Сохранить", "admShop", "primary", i)}</div></details>`).join("")}</section>`;
   return h;
@@ -314,7 +318,7 @@ document.addEventListener("click", async (e) => {
     }
     if (a === "admShop") {
       const x = S.adm.shops[+v]; if (!x) return;
-      await loadAdmin("admin_shop", { shop_id: x.id, reply_model: $("#sr" + v).value || null, train_model: $("#st" + v).value || null, monthly_limit_usd: $("#sl" + v).value.replace(",", ".") });
+      await loadAdmin("admin_shop", { shop_id: x.id, reply_model: $("#sr" + v).value || null, train_model: $("#st" + v).value || null, check_model: $("#sc" + v).value || null, monthly_limit_usd: $("#sl" + v).value.replace(",", ".") });
       haptic("success"); return toast("Магазин сохранён ✅");
     }
     if (a === "soon") return toast("Этот раздел появится на следующем этапе");
