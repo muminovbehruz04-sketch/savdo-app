@@ -93,7 +93,7 @@ const btn = (t, a, c = "", v = "") => `<button type="button" class="${c}" data-a
 async function api(action, extra = {}) {
   const r = await fetch(API, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ initData: tg ? tg.initData : "", action, ...extra }) });
   const j = await r.json().catch(() => ({}));
-  if (!r.ok) throw new Error(j.error || "Ошибка " + r.status);
+  if (!r.ok || !j || typeof j !== "object" || !Object.keys(j).length) throw new Error(j?.error || "Ошибка " + r.status);
   return j;
 }
 
@@ -162,7 +162,7 @@ function pageTrain() {
   h += `<div class="log" id="log">${S.turns.length ? S.turns.map((t) => `<div class="turn${t.me ? " mine" : ""}"><small style="margin:0 0 3px">${t.me ? "Вы" : "Агент"} · ${(t.me ? !seller : seller) ? "покупатель" : "продавец"}</small>${esc(t.text)}${t.manager ? '<small>→ позвал бы менеджера</small>' : ""}</div>`).join("") : `<p class="muted">${seller ? "Нажмите «Отправить», и агент задаст первый вопрос покупателя." : "Спросите о цене, доставке или наличии, как спросил бы клиент."}</p>`}</div>`;
   h += `<textarea id="utter" maxlength="900" placeholder="${seller ? "Ваш ответ покупателю" : "Сколько стоит? Есть доставка?"}"></textarea><div class="tools">${btn(seller && !S.turns.length ? "Начать" : "Отправить в тренировку", "speak", "primary")}</div></section>`;
   h += `<section class="wide"><h2>${S.editId ? "Изменить пример" : "Сохранить пример"}</h2><p class="muted">Агент повторяет тон и факты из этих примеров во всех диалогах.</p><label><small>Вопрос покупателя</small><textarea id="lq" maxlength="900">${esc(S.lastQ)}</textarea></label><label><small>Правильный ответ</small><textarea id="la" maxlength="900">${esc(S.lastA)}</textarea></label><div class="tools">${btn(S.editId ? "Сохранить изменения" : "Добавить в примеры", "remember", "primary")}${S.editId ? btn("Отмена", "cancelEdit") : ""}</div></section>`;
-  h += `<section class="wide"><h2>Примеры · ${S.ex.length}</h2>${S.ex.length ? S.ex.map((x) => `<details><summary>${esc(x.client_text)}</summary><p>${esc(x.owner_text)}</p><div class="row"><small>${{ training: "Тренировка", telegram: "Ответ в Telegram", instagram: "Ответ в Instagram", app: "Ответ в приложении" }[x.source] || "Пример"} · ${when(x.created_at)}</small></div><div class="tools">${btn("Изменить", "editEx", "", x.id)}${btn("Удалить", "delEx", "plain", x.id)}</div></details>`).join("") : '<p class="empty">Пока нет примеров. Они появятся, когда вы ответите клиенту или сохраните пример здесь.</p>'}</section>`;
+  h += `<section class="wide"><h2>Примеры · ${S.ex.length}</h2>${S.ex.length ? S.ex.map((x) => `<details><summary>${esc(x.client_text)}</summary><p>${esc(x.owner_text)}</p>${x.shared && x.generic_owner ? `<p class="muted">Для других клиентов: «${esc(x.generic_client)}» → «${esc(x.generic_owner)}»</p>` : ""}<div class="row"><small>${{ training: "Тренировка", telegram: "Ответ в Telegram", instagram: "Ответ в Instagram", app: "Ответ в приложении" }[x.source] || "Пример"} · ${when(x.created_at)}${x.source === "training" ? "" : x.shared ? " · общий, без личных данных" : x.shared === false ? " · только для этого клиента" : " · обрабатывается"}</small></div><div class="tools">${btn("Изменить", "editEx", "", x.id)}${btn("Удалить", "delEx", "plain", x.id)}</div></details>`).join("") : '<p class="empty">Пока нет примеров. Они появятся, когда вы ответите клиенту или сохраните пример здесь.</p>'}</section>`;
   return h;
 }
 
@@ -235,7 +235,9 @@ document.addEventListener("click", async (e) => {
     if (a === "send") {
       const text = $("#reply").value.trim(); if (!text) return toast("Напишите ответ");
       b.disabled = true;
-      try { await api("send", { chat: S.chat, text, draft_id: S.draftId ?? null }); haptic("success"); toast("Отправлено клиенту ✅"); S.chats = (await api("chats")).chats; S.ex = (await api("examples")).examples; await openChat(S.chat); }
+      try { const request = JSON.stringify([S.chat,text,S.draftId]);
+        if (b.pending !== request) { b.pending = request; b.requestId = crypto.randomUUID(); }
+        await api("send", { request_id:b.requestId, chat: S.chat, text, draft_id: S.draftId ?? null }); haptic("success"); toast("Отправлено клиенту ✅"); S.chats = (await api("chats")).chats; S.ex = (await api("examples")).examples; await openChat(S.chat); }
       finally { b.disabled = false; }
       return;
     }
