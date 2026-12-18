@@ -200,27 +200,31 @@ function modelSelect(id, list, cur, def, all) {
 const seg = (name, map, cur) => `<div class="tools" style="margin:6px 0 4px">${Object.entries(map).map(([k, t]) => btn(t, "aiset", k === cur ? "primary" : "", name + ":" + k)).join("")}</div>`;
 function readAI() {
   const d = S.aiDraft; if (!d) return;
-  if ($("#rm")) d.reply_model = $("#rm").value || null;
-  if ($("#tm")) d.train_model = $("#tm").value || null;
   if ($("#cm")) d.check_model = $("#cm").value || null;
-  if ($("#lim")) d.monthly_limit_usd = $("#lim").value.trim().replace(",", ".");
 }
+const sumFmt = (n) => (Number(n) || 0).toLocaleString("ru-RU") + " сум";
+const TXK = { topup: "Пополнение", bonus: "Подарок", activation: "Подключение тарифа", refund: "Возврат", correction: "Корректировка" };
 function aiSection() {
   if (!S.ai) return "";
-  const a = S.ai, d = S.aiDraft || (S.aiDraft = { ...a.settings, monthly_limit_usd: a.settings.monthly_limit_usd ?? "" });
-  const all = a.models, lim = a.settings.monthly_limit_usd;
-  return `<section class="wide"><div class="row between"><h2>Модель и стиль</h2><span class="badge${lim != null && a.spent >= lim ? " orange" : ""}">${usd(a.spent)}${lim != null ? " из " + usd(lim) : ""} в этом месяце</span></div>
-<label style="display:block;margin-top:10px"><small>Модель для ответов клиентам</small>${modelSelect("rm", all, d.reply_model, a.defaults.reply, all)}</label>
-<label style="display:block;margin-top:10px"><small>Модель для обучения и тренировки</small>${modelSelect("tm", all, d.train_model, a.defaults.train, all)}</label>
-<label style="display:block;margin-top:10px"><small>Совместная работа: вторая модель проверяет ответ</small><select id="cm" style="width:100%;margin-top:4px"><option value="">Выключено — отвечает одна модель</option>${all.map((m) => `<option value="${esc(m.id)}"${m.id === d.check_model ? " selected" : ""}>${esc(m.label)} проверяет · ${per1k(m)}</option>`).join("")}</select></label>
-<p class="muted" style="margin:4px 0 0">Вместе: первая модель пишет, вторая сверяет со справочником и исправляет. Надёжнее, но каждый ответ стоит как два.</p>
+  const a = S.ai, st = a.settings, d = S.aiDraft || (S.aiDraft = { ...st });
+  const cur = a.tariffs.find((t) => t.id === st.tariff), price = cur ? cur.price_reply * (st.check_model ? 2 : 1) : 0;
+  const all = a.models, paid = st.tariffs_paid || [];
+  let h = `<section class="wide"><div class="row between"><h2>Тариф и баланс</h2><span class="badge${price && st.balance < price ? " orange" : " green"}">${sumFmt(st.balance)}</span></div>
+<p class="muted">${price ? `Хватит примерно на ${Math.floor(st.balance / price).toLocaleString("ru-RU")} ответов агента (${sumFmt(price)} за ответ). ` : ""}В этом месяце: ${a.month.replies} ответов, ${a.month.train} реплик тренировки, списано ${sumFmt(a.month.amount)}.</p>
+<div class="tools">${btn("Пополнить баланс", "topup", "primary")}</div>
+${a.tariffs.map((t) => `<button class="mode${t.id === st.tariff ? " on" : ""}" data-a="tariff" data-v="${esc(t.id)}"><span><b>${esc(t.label)}</b> · ${sumFmt(t.price_reply)} за ответ<br><small>${esc(t.features)}</small><br><small>${t.id === st.tariff ? "" : t.activation_fee && !paid.includes(t.id) ? "Подключение " + sumFmt(t.activation_fee) + " один раз" : "Подключение бесплатно"}</small></span>${t.id === st.tariff ? '<span class="badge green">Ваш тариф</span>' : ""}</button>`).join("")}
+${a.tx.length ? `<details><summary>История пополнений</summary>${a.tx.map((x) => `<p class="row between"><small>${TXK[x.kind] || x.kind}${x.note ? " · " + esc(x.note) : ""} · ${when(x.created_at)}</small><b style="color:${x.amount > 0 ? "#12775b" : "#a15b17"}">${x.amount > 0 ? "+" : ""}${sumFmt(x.amount)}</b></p>`).join("")}</details>` : ""}
+<p class="muted">Платный только ответ агента клиенту (черновик тоже). Входящие сообщения и передача менеджеру бесплатно, реплика тренировки — половина цены. Когда баланс закончится, агент замолчит и пришлёт вам сообщение.</p></section>`;
+  h += `<section class="wide"><h2>Стиль ответов</h2>
+<label style="display:block;margin-top:6px"><small>Совместная работа: вторая модель проверяет ответ</small><select id="cm" style="width:100%;margin-top:4px"><option value="">Выключено — отвечает модель тарифа</option>${all.map((m) => `<option value="${esc(m.id)}"${m.id === d.check_model ? " selected" : ""}>${esc(m.label)} проверяет</option>`).join("")}</select></label>
+<p class="muted" style="margin:4px 0 0">Первая модель пишет, вторая сверяет со справочником и исправляет. Надёжнее, но ответ стоит вдвое.</p>
 <p style="margin:14px 0 0"><small>Длина ответа</small></p>${seg("style_length", LEN, d.style_length)}
 <p style="margin:8px 0 0"><small>Тон</small></p>${seg("style_tone", TONE, d.style_tone)}
 <p style="margin:8px 0 0"><small>Язык, если клиент пишет непонятно</small></p>${seg("style_lang", LANG, d.style_lang)}
 <p style="margin:8px 0 0"><small>Креативность</small></p>${seg("creativity", CRE, d.creativity)}
-<label style="display:block;margin-top:10px"><small>Лимит расходов в месяц, $ (пусто — без лимита)</small><input id="lim" inputmode="decimal" placeholder="например, 5" value="${esc(d.monthly_limit_usd ?? "")}"></label>
-<p class="muted">Когда лимит исчерпан, агент перестаёт отвечать клиентам и присылает вам сообщение в Telegram. Правила честности и справочник важнее стиля.</p>
-<div class="tools">${btn("Сохранить настройки", "aisave", "primary")}</div></section>`;
+<p class="muted">Правила честности и справочник важнее стиля: агент не выдумывает цены и наличие.</p>
+<div class="tools">${btn("Сохранить стиль", "aisave", "primary")}</div></section>`;
+  return h;
 }
 function pageAgent() { return pageAgentBase() + aiSection(); }
 
@@ -235,6 +239,14 @@ function pagePlatform() {
 <label style="display:block"><small>Ответы клиентам</small><select id="dr" style="width:100%;margin-top:4px">${opts(A.defaults.reply)}</select></label>
 <label style="display:block;margin-top:10px"><small>Обучение и тренировка</small><select id="dt" style="width:100%;margin-top:4px">${opts(A.defaults.train)}</select></label>
 <div class="tools">${btn("Сохранить", "admDefault", "primary")}</div></section>`;
+  h += `<section class="wide"><h2>Тарифы</h2><p class="muted">Модель ответов и цена за ответ в сумах. Модели сначала проверьте ниже кнопкой «Разрешить владельцам».</p>${A.tariffs.map((t, i) => `<details><summary>${esc(t.label)} · ${sumFmt(t.price_reply)} за ответ</summary>
+<label style="display:block"><small>Название</small><input id="tl${i}" value="${esc(t.label)}"></label>
+<label style="display:block;margin-top:8px"><small>Модель ответов</small><select id="tr${i}" style="width:100%;margin-top:4px">${opts(t.reply_model, "По умолчанию платформы")}</select></label>
+<label style="display:block;margin-top:8px"><small>Модель обучения</small><select id="tt${i}" style="width:100%;margin-top:4px">${opts(t.train_model, "По умолчанию платформы")}</select></label>
+<div class="row" style="margin-top:8px"><label style="flex:1"><small>Сум за ответ</small><input id="tp${i}" inputmode="numeric" value="${t.price_reply}"></label><label style="flex:1"><small>Подключение, сум</small><input id="tf${i}" inputmode="numeric" value="${t.activation_fee}"></label></div>
+<label style="display:block;margin-top:8px"><small>Описание для владельцев</small><input id="td${i}" maxlength="300" value="${esc(t.features)}"></label>
+<div class="tools">${btn("Сохранить тариф", "admTariff", "primary", i)}</div></details>`).join("")}</section>
+<section class="wide"><h2>Как пополнить баланс</h2><p class="muted">Этот текст владелец видит по кнопке «Пополнить», пока нет Click и Payme.</p><textarea id="ttx" maxlength="500">${esc(A.topup_text)}</textarea><div class="tools">${btn("Сохранить текст", "admText", "primary")}</div></section>`;
   h += `<section class="wide"><h2>Модели · ${A.models.length}</h2>${A.models.map((m) => `<details><summary>${esc(m.label)} ${m.enabled ? (m.allowed ? '<span class="badge green">владельцам</span>' : '<span class="badge">только вы</span>') : '<span class="badge orange">выключена</span>'}</summary>
 <p><small>${m.provider === "meta" ? "Meta" : "OpenAI"} · ${m.model ? esc(m.model) : "модель из настроек сервера"} · ${m.price_in ?? "?"} / ${m.price_out ?? "?"} $ за 1М токенов · ${per1k(m)}${m.temperature ? " · креативность" : ""}</small></p>
 <div class="tools">${btn(m.allowed ? "Скрыть от владельцев" : "Разрешить владельцам", "admToggle", "", m.id + ":allowed")}${btn(m.enabled ? "Выключить" : "Включить", "admToggle", "", m.id + ":enabled")}${btn("Изменить", "admEdit", "plain", m.id)}</div></details>`).join("")}</section>`;
@@ -246,12 +258,15 @@ function pagePlatform() {
 <label class="row" style="margin-top:10px"><input id="mt" type="checkbox" style="width:auto"${f.temperature ? " checked" : ""}><small>Поддерживает «креативность» (temperature)</small></label>
 <label class="row" style="margin-top:6px"><input id="ma" type="checkbox" style="width:auto"${f.allowed ? " checked" : ""}><small>Владельцы могут выбрать её сами</small></label>
 <div class="tools">${btn("Проверить и сохранить", "admModel", "primary")}${f.id ? btn("Отмена", "admCancel") : ""}</div></section>`;
-  h += `<section class="wide"><h2>Магазины · ${A.shops.length}</h2>${A.shops.map((x, i) => `<details><summary>${esc(x.ig_username ? "@" + x.ig_username : x.id)} <span class="badge${x.monthly_limit_usd != null && x.spent >= x.monthly_limit_usd ? " orange" : ""}">${usd(x.spent)}${x.monthly_limit_usd != null ? " из " + usd(x.monthly_limit_usd) : ""}</span></summary>
-<p><small>${esc(x.id)} · ${MODES[x.mode] ? MODES[x.mode][0] : esc(x.mode)} · ${LEN[x.style_length] || ""}, ${TONE[x.style_tone] || ""}</small></p>
-<label style="display:block"><small>Ответы</small><select id="sr${i}" style="width:100%;margin-top:4px">${opts(x.reply_model, "По умолчанию")}</select></label>
-<label style="display:block;margin-top:8px"><small>Обучение</small><select id="st${i}" style="width:100%;margin-top:4px">${opts(x.train_model, "По умолчанию")}</select></label>
+  h += `<section class="wide"><h2>Магазины · ${A.shops.length}</h2>${A.shops.map((x, i) => `<details><summary>${esc(x.ig_username ? "@" + x.ig_username : x.id)} <span class="badge">${esc((A.tariffs.find((t) => t.id === x.tariff) || {}).label || "—")}</span> <span class="badge${x.balance > 0 ? " green" : " orange"}">${sumFmt(x.balance)}</span></summary>
+<p><small>${esc(x.id)} · ${MODES[x.mode] ? MODES[x.mode][0] : esc(x.mode)} · баланс <b>${sumFmt(x.balance)}</b> · расход моделей ${usd(x.spent)}</small></p>
+<div class="row"><label style="flex:1"><small>Начислить, сум (минус — списать)</small><input id="sa${i}" inputmode="numeric" placeholder="100000"></label><label style="flex:1"><small>Комментарий</small><input id="sn${i}" placeholder="Click, чек №…"></label></div>
+<div class="tools">${btn("Начислить", "admTopup", "primary", i)}</div>
+<label style="display:block"><small>Тариф (без оплаты подключения)</small><select id="sx${i}" style="width:100%;margin-top:4px">${A.tariffs.map((t) => `<option value="${esc(t.id)}"${t.id === x.tariff ? " selected" : ""}>${esc(t.label)}</option>`).join("")}</select></label>
+<label style="display:block;margin-top:8px"><small>Ответы (вместо модели тарифа)</small><select id="sr${i}" style="width:100%;margin-top:4px">${opts(x.reply_model, "По умолчанию")}</select></label>
+<label style="display:block;margin-top:8px"><small>Обучение (вместо модели тарифа)</small><select id="st${i}" style="width:100%;margin-top:4px">${opts(x.train_model, "По умолчанию")}</select></label>
 <label style="display:block;margin-top:8px"><small>Проверка второй моделью</small><select id="sc${i}" style="width:100%;margin-top:4px">${opts(x.check_model, "Выключена")}</select></label>
-<label style="display:block;margin-top:8px"><small>Лимит в месяц, $</small><input id="sl${i}" inputmode="decimal" value="${esc(x.monthly_limit_usd ?? "")}" placeholder="без лимита"></label>
+<label style="display:block;margin-top:8px"><small>Предел расходов на модели в месяц, $ (защита)</small><input id="sl${i}" inputmode="decimal" value="${esc(x.monthly_limit_usd ?? "")}" placeholder="без лимита"></label>
 <div class="tools">${btn("Сохранить", "admShop", "primary", i)}</div></details>`).join("")}</section>`;
   return h;
 }
@@ -295,11 +310,29 @@ document.addEventListener("click", async (e) => {
   try {
     if (a === "close") return dlg.close();
     if (a === "go") { S.page = v; S.chat = null; S.editId = null; S.aiDraft = null; if (tg) tg.BackButton.hide(); render(); scrollTo(0, 0); if (v === "platform") await loadAdmin(); return; }
+    if (a === "topup") return pop("Пополнить баланс", `<p>${esc(S.ai.topup_text)}</p><p class="muted">Ваш номер магазина: <b>${esc(S.shop.id)}</b> — укажите его при оплате.</p>`);
+    if (a === "tariff") {
+      const t = S.ai.tariffs.find((x) => x.id === v); if (!t || t.id === S.ai.settings.tariff) return;
+      const fee = t.activation_fee && !(S.ai.settings.tariffs_paid || []).includes(t.id) ? t.activation_fee : 0;
+      return pop("Перейти на " + t.label + "?", `<p>${esc(t.features)}</p><p>Ответ агента: <b>${sumFmt(t.price_reply)}</b>.${fee ? ` С баланса спишется <b>${sumFmt(fee)}</b> за подключение (один раз).` : " Подключение бесплатно."}</p><div class="tools">${btn("Перейти", "tariffYes", "primary", t.id)}${btn("Отмена", "close")}</div>`);
+    }
+    if (a === "tariffYes") { dlg.close(); const r = await api("tariff_set", { tariff: v }); S.ai = r.ai; S.aiDraft = null; haptic("success"); render(); return toast("Тариф подключён ✅"); }
     if (a === "aiset") { readAI(); const [k, val] = v.split(":"); S.aiDraft[k] = val; return render(); }
     if (a === "aisave") {
       readAI(); b.disabled = true;
-      try { const r = await api("ai_save", { ai: S.aiDraft }); S.ai = r.ai; S.aiDraft = null; haptic("success"); render(); toast("Настройки сохранены ✅"); } finally { b.disabled = false; }
+      try { const r = await api("ai_save", { ai: S.aiDraft }); S.ai = r.ai; S.aiDraft = null; haptic("success"); render(); toast("Стиль сохранён ✅"); } finally { b.disabled = false; }
       return;
+    }
+    if (a === "admTariff") {
+      const t = S.adm.tariffs[+v]; if (!t) return;
+      await loadAdmin("admin_tariff_save", { tariff: { id: t.id, label: $("#tl" + v).value, reply_model: $("#tr" + v).value || null, train_model: $("#tt" + v).value || null, price_reply: $("#tp" + v).value, activation_fee: $("#tf" + v).value, features: $("#td" + v).value } });
+      haptic("success"); return toast("Тариф сохранён ✅");
+    }
+    if (a === "admText") { await loadAdmin("admin_text", { text: $("#ttx").value }); haptic("success"); return toast("Текст сохранён ✅"); }
+    if (a === "admTopup") {
+      const x = S.adm.shops[+v], amount = $("#sa" + v).value.replace(/\s/g, ""); if (!x || !amount) return toast("Введите сумму");
+      await loadAdmin("admin_topup", { shop_id: x.id, amount, note: $("#sn" + v).value });
+      haptic("success"); return toast("Баланс изменён ✅");
     }
     if (a === "admDefault") { await loadAdmin("admin_default", { reply: $("#dr").value, train: $("#dt").value }); haptic("success"); return toast("Сохранено ✅"); }
     if (a === "admToggle") {
@@ -318,7 +351,7 @@ document.addEventListener("click", async (e) => {
     }
     if (a === "admShop") {
       const x = S.adm.shops[+v]; if (!x) return;
-      await loadAdmin("admin_shop", { shop_id: x.id, reply_model: $("#sr" + v).value || null, train_model: $("#st" + v).value || null, check_model: $("#sc" + v).value || null, monthly_limit_usd: $("#sl" + v).value.replace(",", ".") });
+      await loadAdmin("admin_shop", { shop_id: x.id, reply_model: $("#sr" + v).value || null, train_model: $("#st" + v).value || null, check_model: $("#sc" + v).value || null, tariff: $("#sx" + v).value, monthly_limit_usd: $("#sl" + v).value.replace(",", ".") });
       haptic("success"); return toast("Магазин сохранён ✅");
     }
     if (a === "soon") return toast("Этот раздел появится на следующем этапе");
