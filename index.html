@@ -83,7 +83,7 @@ const COLORS = ["#6d56ec", "#18b498", "#ed9046", "#3986ec"];
 const MODES = { draft: ["Черновики", "Ответы агента приходят вам, клиенту ничего не уходит"], live: ["Автоответы", "Агент сам отвечает клиентам в Direct"], off: ["Выключен", "Агент молчит, сообщения только сохраняются"] };
 const SNIPS = [["Товар", "Товар: название — цена — что входит"], ["Доставка", "Доставка: куда, сколько стоит, сроки"], ["Оплата", "Оплата: наличные, Click, Payme…"], ["Возврат", "Возврат: условия и сроки"], ["Гарантия", "Гарантия: срок"], ["График", "График: дни и часы работы"]];
 const NAV = [["home", 0, "Обзор"], ["chats", 1, "Диалоги"], ["train", 8, "Обучение"], ["base", 5, "База"], ["more", 9, "Ещё"]];
-const S = { page: "home", shop: null, link: null, stats: null, chats: [], chat: null, msgs: [], draftId: null, filter: "all", q: "", ex: [], editId: null, role: "buyer", turns: [], lastQ: "", lastA: "" };
+const S = { page: "home", shop: null, link: null, stats: null, chats: [], chat: null, msgs: [], draftId: null, filter: "all", q: "", ex: [], editId: null, role: "buyer", turns: [], lastQ: "", lastA: "", ai: null, aiDraft: null, admin: false, adm: null, mform: null };
 let timer;
 
 function toast(s) { const t = $("#toast"); t.textContent = s; t.style.display = "block"; clearTimeout(timer); timer = setTimeout(() => t.style.display = "none", 2800); }
@@ -171,7 +171,7 @@ function pageBase() {
   return `<section><h2>Справочник магазина</h2><p class="muted">Агент берёт цены, наличие и условия только отсюда. Добавьте раздел:</p><div class="chips">${SNIPS.map(([n], i) => btn("+ " + n, "snip", "", i)).join("")}</div><textarea id="info" style="min-height:48dvh">${esc(sh.shop_info)}</textarea><div class="row between"><small id="len">${(sh.shop_info || "").length} / 20 000</small></div><div class="tools">${btn("Сохранить", "save", "primary")}</div></section><section class="wide"><div class="row between"><h2>Примеры ответов</h2>${btn("Открыть", "go", "plain", "train")}</div><p class="muted">${S.ex.length} примеров из ваших ответов и тренировок.</p></section>`;
 }
 
-function pageAgent() {
+function pageAgentBase() {
   const m = S.shop.mode;
   return `<section><h2>Режим агента</h2>${Object.entries(MODES).map(([k, [t, d]]) => `<button class="mode${m === k ? " on" : ""}" data-a="mode" data-v="${k}"><span><b>${t}</b><br><small>${d}</small></span>${m === k ? '<span class="badge green">Включён</span>' : ""}</button>`).join("")}</section><section class="wide"><h2>Как агент общается</h2><p><b>Русский и узбекский.</b> Отвечает на языке клиента, сохраняет кириллицу или латиницу.</p><p><b>Если данных нет.</b> Уточняет детали и зовёт вас — диалог появляется в «Менеджеру».</p><p><b>Честно.</b> Не придумывает цены и наличие. На прямой вопрос «вы бот?» отвечает, что он ИИ-помощник.</p><p><b>Учится у вас.</b> Каждый ваш ответ клиенту становится примером.</p></section>`;
 }
@@ -182,16 +182,84 @@ function pageInsta() {
 }
 
 function pageMore() {
-  return `<section><h2>Все разделы</h2><div class="sheet">${[["Обзор", 0, "home"], ["Диалоги", 1, "chats"], ["Обучение", 8, "train"], ["База знаний", 5, "base"], ["ИИ-агент", 6, "agent"], ["Instagram", 4, "insta"]].map(([t, i, p]) => btn(icon(i) + t, "go", "", p)).join("")}${btn(icon(2) + "Заказы · скоро", "soon")}${btn(icon(7) + "История · скоро", "soon")}</div></section>`;
+  return `<section><h2>Все разделы</h2><div class="sheet">${[["Обзор", 0, "home"], ["Диалоги", 1, "chats"], ["Обучение", 8, "train"], ["База знаний", 5, "base"], ["ИИ-агент", 6, "agent"], ["Instagram", 4, "insta"]].map(([t, i, p]) => btn(icon(i) + t, "go", "", p)).join("")}${S.admin ? btn(icon(6) + "Платформа", "go", "", "platform") : ""}${btn(icon(2) + "Заказы · скоро", "soon")}${btn(icon(7) + "История · скоро", "soon")}</div></section>`;
 }
 
-const TITLES = { home: "Обзор", chats: "Диалоги", train: "Обучение", base: "База знаний", agent: "ИИ-агент", insta: "Instagram", more: "Ещё" };
+
+// ——— Модель и стиль агента ———
+const LEN = { short: "Коротко", normal: "Обычно", long: "Подробно" }, TONE = { friendly: "Дружелюбно", business: "Деловой" };
+const LANG = { auto: "Как клиент", uz: "Узбекский", ru: "Русский" }, CRE = { precise: "Точно", balanced: "Баланс", lively: "Живо" };
+const usd = (n) => "$" + (Number(n) || 0).toFixed(Number(n) >= 1 ? 2 : 4).replace(/0+$/, "").replace(/\.$/, "");
+// примерная цена: ~1500 токенов на вход и ~150 на выход за ответ
+const per1k = (m) => m.price_in == null || m.price_out == null ? "цена не указана" : "≈ " + usd((1500 * m.price_in + 150 * m.price_out) / 1000) + " за 1000 ответов";
+function modelSelect(id, list, cur, def, all) {
+  const d = all.find((m) => m.id === def);
+  const items = cur && !list.find((m) => m.id === cur) ? [...list, all.find((m) => m.id === cur) || { id: cur, label: cur + " (назначена)" }] : list;
+  return `<select id="${id}" style="width:100%;margin-top:4px"><option value="">По умолчанию${d ? " — " + esc(d.label) : ""}</option>${items.map((m) => `<option value="${esc(m.id)}"${m.id === cur ? " selected" : ""}>${esc(m.label)} · ${per1k(m)}</option>`).join("")}</select>`;
+}
+const seg = (name, map, cur) => `<div class="tools" style="margin:6px 0 4px">${Object.entries(map).map(([k, t]) => btn(t, "aiset", k === cur ? "primary" : "", name + ":" + k)).join("")}</div>`;
+function readAI() {
+  const d = S.aiDraft; if (!d) return;
+  if ($("#rm")) d.reply_model = $("#rm").value || null;
+  if ($("#tm")) d.train_model = $("#tm").value || null;
+  if ($("#lim")) d.monthly_limit_usd = $("#lim").value.trim().replace(",", ".");
+}
+function aiSection() {
+  if (!S.ai) return "";
+  const a = S.ai, d = S.aiDraft || (S.aiDraft = { ...a.settings, monthly_limit_usd: a.settings.monthly_limit_usd ?? "" });
+  const all = a.models, lim = a.settings.monthly_limit_usd;
+  return `<section class="wide"><div class="row between"><h2>Модель и стиль</h2><span class="badge${lim != null && a.spent >= lim ? " orange" : ""}">${usd(a.spent)}${lim != null ? " из " + usd(lim) : ""} в этом месяце</span></div>
+<label style="display:block;margin-top:10px"><small>Модель для ответов клиентам</small>${modelSelect("rm", all, d.reply_model, a.defaults.reply, all)}</label>
+<label style="display:block;margin-top:10px"><small>Модель для обучения и тренировки</small>${modelSelect("tm", all, d.train_model, a.defaults.train, all)}</label>
+<p style="margin:14px 0 0"><small>Длина ответа</small></p>${seg("style_length", LEN, d.style_length)}
+<p style="margin:8px 0 0"><small>Тон</small></p>${seg("style_tone", TONE, d.style_tone)}
+<p style="margin:8px 0 0"><small>Язык, если клиент пишет непонятно</small></p>${seg("style_lang", LANG, d.style_lang)}
+<p style="margin:8px 0 0"><small>Креативность</small></p>${seg("creativity", CRE, d.creativity)}
+<label style="display:block;margin-top:10px"><small>Лимит расходов в месяц, $ (пусто — без лимита)</small><input id="lim" inputmode="decimal" placeholder="например, 5" value="${esc(d.monthly_limit_usd ?? "")}"></label>
+<p class="muted">Когда лимит исчерпан, агент перестаёт отвечать клиентам и присылает вам сообщение в Telegram. Правила честности и справочник важнее стиля.</p>
+<div class="tools">${btn("Сохранить настройки", "aisave", "primary")}</div></section>`;
+}
+function pageAgent() { return pageAgentBase() + aiSection(); }
+
+// ——— Платформа (только владелец платформы) ———
+function pagePlatform() {
+  const A = S.adm;
+  if (!A) return `<section><p class="empty">Загрузка…</p></section>`;
+  const on = A.models.filter((m) => m.enabled);
+  const opts = (cur, empty) => `${empty ? `<option value="">${empty}</option>` : ""}${on.map((m) => `<option value="${esc(m.id)}"${m.id === cur ? " selected" : ""}>${esc(m.label)}</option>`).join("")}`;
+  const f = S.mform || { provider: "openai", allowed: true };
+  let h = `<section><h2>Модели по умолчанию</h2><p class="muted">Для магазинов, которые ничего не выбрали.</p>
+<label style="display:block"><small>Ответы клиентам</small><select id="dr" style="width:100%;margin-top:4px">${opts(A.defaults.reply)}</select></label>
+<label style="display:block;margin-top:10px"><small>Обучение и тренировка</small><select id="dt" style="width:100%;margin-top:4px">${opts(A.defaults.train)}</select></label>
+<div class="tools">${btn("Сохранить", "admDefault", "primary")}</div></section>`;
+  h += `<section class="wide"><h2>Модели · ${A.models.length}</h2>${A.models.map((m) => `<details><summary>${esc(m.label)} ${m.enabled ? (m.allowed ? '<span class="badge green">владельцам</span>' : '<span class="badge">только вы</span>') : '<span class="badge orange">выключена</span>'}</summary>
+<p><small>${m.provider === "meta" ? "Meta" : "OpenAI"} · ${m.model ? esc(m.model) : "модель из настроек сервера"} · ${m.price_in ?? "?"} / ${m.price_out ?? "?"} $ за 1М токенов · ${per1k(m)}${m.temperature ? " · креативность" : ""}</small></p>
+<div class="tools">${btn(m.allowed ? "Скрыть от владельцев" : "Разрешить владельцам", "admToggle", "", m.id + ":allowed")}${btn(m.enabled ? "Выключить" : "Включить", "admToggle", "", m.id + ":enabled")}${btn("Изменить", "admEdit", "plain", m.id)}</div></details>`).join("")}</section>`;
+  h += `<section class="wide"><h2>${f.id ? "Изменить модель" : "Добавить модель"}</h2><p class="muted">Ключи берутся из секретов сервера: Meta — LLM_API_KEY, OpenAI — TRAIN_LLM_API_KEY. Перед сохранением модель проверяется коротким запросом.</p>
+<label style="display:block"><small>Название для владельцев</small><input id="ml" maxlength="60" value="${esc(f.label ?? "")}" placeholder="ChatGPT быстрый"></label>
+<label style="display:block;margin-top:10px"><small>Провайдер</small><select id="mp" style="width:100%;margin-top:4px">${[["openai", "OpenAI (ChatGPT)"], ["meta", "Meta"]].map(([k, t]) => `<option value="${k}"${f.provider === k ? " selected" : ""}>${t}</option>`).join("")}</select></label>
+<label style="display:block;margin-top:10px"><small>ID модели в API (пусто — из настроек сервера)</small><input id="mm" maxlength="80" value="${esc(f.model ?? "")}" placeholder="gpt-4.1-mini"></label>
+<div class="row" style="margin-top:10px"><label style="flex:1"><small>$ за 1М входящих</small><input id="mi" inputmode="decimal" value="${esc(f.price_in ?? "")}"></label><label style="flex:1"><small>$ за 1М исходящих</small><input id="mo" inputmode="decimal" value="${esc(f.price_out ?? "")}"></label></div>
+<label class="row" style="margin-top:10px"><input id="mt" type="checkbox" style="width:auto"${f.temperature ? " checked" : ""}><small>Поддерживает «креативность» (temperature)</small></label>
+<label class="row" style="margin-top:6px"><input id="ma" type="checkbox" style="width:auto"${f.allowed ? " checked" : ""}><small>Владельцы могут выбрать её сами</small></label>
+<div class="tools">${btn("Проверить и сохранить", "admModel", "primary")}${f.id ? btn("Отмена", "admCancel") : ""}</div></section>`;
+  h += `<section class="wide"><h2>Магазины · ${A.shops.length}</h2>${A.shops.map((x, i) => `<details><summary>${esc(x.ig_username ? "@" + x.ig_username : x.id)} <span class="badge${x.monthly_limit_usd != null && x.spent >= x.monthly_limit_usd ? " orange" : ""}">${usd(x.spent)}${x.monthly_limit_usd != null ? " из " + usd(x.monthly_limit_usd) : ""}</span></summary>
+<p><small>${esc(x.id)} · ${MODES[x.mode] ? MODES[x.mode][0] : esc(x.mode)} · ${LEN[x.style_length] || ""}, ${TONE[x.style_tone] || ""}</small></p>
+<label style="display:block"><small>Ответы</small><select id="sr${i}" style="width:100%;margin-top:4px">${opts(x.reply_model, "По умолчанию")}</select></label>
+<label style="display:block;margin-top:8px"><small>Обучение</small><select id="st${i}" style="width:100%;margin-top:4px">${opts(x.train_model, "По умолчанию")}</select></label>
+<label style="display:block;margin-top:8px"><small>Лимит в месяц, $</small><input id="sl${i}" inputmode="decimal" value="${esc(x.monthly_limit_usd ?? "")}" placeholder="без лимита"></label>
+<div class="tools">${btn("Сохранить", "admShop", "primary", i)}</div></details>`).join("")}</section>`;
+  return h;
+}
+async function loadAdmin(action = "admin_overview", extra = {}) { S.adm = await api(action, extra); render(); }
+
+const TITLES = { platform: "Платформа", home: "Обзор", chats: "Диалоги", train: "Обучение", base: "База знаний", agent: "ИИ-агент", insta: "Instagram", more: "Ещё" };
 function render() {
   const sh = S.shop, waitN = S.chats.filter(needs).length;
-  const nav = `<footer class="mobnav">${NAV.map(([p, ic, t]) => `<button class="${S.page === p || (p === "more" && ["agent", "insta"].includes(S.page)) ? "active" : ""}" data-a="go" data-v="${p}">${icon(ic, 21)}${t}${p === "chats" && waitN ? `<span class="nb">${waitN}</span>` : ""}</button>`).join("")}</footer>`;
+  const nav = `<footer class="mobnav">${NAV.map(([p, ic, t]) => `<button class="${S.page === p || (p === "more" && ["agent", "insta", "platform"].includes(S.page)) ? "active" : ""}" data-a="go" data-v="${p}">${icon(ic, 21)}${t}${p === "chats" && waitN ? `<span class="nb">${waitN}</span>` : ""}</button>`).join("")}</footer>`;
   const head = `<div class="mobhead"><b>SAVDO <span>AI</span></b>${sh ? btn(esc(S.link ? "@" + S.link.ig_username : "Мой магазин") + " ▾", "go", "", "insta") : ""}</div>`;
   if (!sh) { $("#app").innerHTML = head + `<main><section><p>${esc(S.error || "Загрузка…")}</p></section></main>`; return; }
-  const body = { home: pageHome, chats: pageChats, train: pageTrain, base: pageBase, agent: pageAgent, insta: pageInsta, more: pageMore }[S.page]();
+  const body = { home: pageHome, chats: pageChats, train: pageTrain, base: pageBase, agent: pageAgent, insta: pageInsta, more: pageMore, platform: pagePlatform }[S.page]();
   const title = S.page === "chats" && S.chat ? "" : `<div class="row between" style="margin-bottom:10px"><h1>${TITLES[S.page]}</h1><span class="badge ${sh.mode === "live" ? "green" : sh.mode === "off" ? "orange" : ""}">${MODES[sh.mode][0]}</span></div>`;
   $("#app").innerHTML = head + `<main>${title}${body}</main>` + nav;
   const log = $("#log"); if (log) log.scrollTop = log.scrollHeight;
@@ -200,7 +268,7 @@ function render() {
 async function loadAll() {
   try {
     const [me, ch, ex] = await Promise.all([api("me"), api("chats"), api("examples")]);
-    Object.assign(S, { shop: me.shop, link: me.link, stats: me.stats, chats: ch.chats, ex: ex.examples });
+    Object.assign(S, { shop: me.shop, link: me.link, stats: me.stats, chats: ch.chats, ex: ex.examples, ai: me.ai || null, admin: !!me.admin });
   } catch (e) { S.error = e.message; }
   render();
 }
@@ -222,7 +290,33 @@ document.addEventListener("click", async (e) => {
   const a = b.dataset.a, v = b.dataset.v;
   try {
     if (a === "close") return dlg.close();
-    if (a === "go") { S.page = v; S.chat = null; S.editId = null; if (tg) tg.BackButton.hide(); render(); scrollTo(0, 0); return; }
+    if (a === "go") { S.page = v; S.chat = null; S.editId = null; S.aiDraft = null; if (tg) tg.BackButton.hide(); render(); scrollTo(0, 0); if (v === "platform") await loadAdmin(); return; }
+    if (a === "aiset") { readAI(); const [k, val] = v.split(":"); S.aiDraft[k] = val; return render(); }
+    if (a === "aisave") {
+      readAI(); b.disabled = true;
+      try { const r = await api("ai_save", { ai: S.aiDraft }); S.ai = r.ai; S.aiDraft = null; haptic("success"); render(); toast("Настройки сохранены ✅"); } finally { b.disabled = false; }
+      return;
+    }
+    if (a === "admDefault") { await loadAdmin("admin_default", { reply: $("#dr").value, train: $("#dt").value }); haptic("success"); return toast("Сохранено ✅"); }
+    if (a === "admToggle") {
+      const [id, field] = v.split(":"), m = S.adm.models.find((x) => x.id === id); if (!m) return;
+      b.disabled = true; b.textContent = "Проверяю…";
+      try { await loadAdmin("admin_model_save", { model: { ...m, [field]: !m[field] } }); haptic("success"); toast("Сохранено ✅"); } finally { render(); }
+      return;
+    }
+    if (a === "admEdit") { S.mform = { ...S.adm.models.find((x) => x.id === v) }; render(); $("#ml").scrollIntoView({ block: "center" }); return; }
+    if (a === "admCancel") { S.mform = null; return render(); }
+    if (a === "admModel") {
+      const model = { ...(S.mform || {}), label: $("#ml").value, provider: $("#mp").value, model: $("#mm").value, price_in: $("#mi").value.replace(",", "."), price_out: $("#mo").value.replace(",", "."), temperature: $("#mt").checked, allowed: $("#ma").checked };
+      S.mform = model; b.disabled = true; b.textContent = "Проверяю модель…";
+      try { await loadAdmin("admin_model_save", { model }); S.mform = null; haptic("success"); toast("Модель сохранена ✅"); } finally { render(); }
+      return;
+    }
+    if (a === "admShop") {
+      const x = S.adm.shops[+v]; if (!x) return;
+      await loadAdmin("admin_shop", { shop_id: x.id, reply_model: $("#sr" + v).value || null, train_model: $("#st" + v).value || null, monthly_limit_usd: $("#sl" + v).value.replace(",", ".") });
+      haptic("success"); return toast("Магазин сохранён ✅");
+    }
     if (a === "soon") return toast("Этот раздел появится на следующем этапе");
     if (a === "filter") { S.filter = v; return render(); }
     if (a === "open") return openChat(v);
