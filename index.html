@@ -182,7 +182,7 @@ function pageInsta() {
 }
 
 function pageMore() {
-  return `<section><h2>Все разделы</h2><div class="sheet">${[["Обзор", 0, "home"], ["Диалоги", 1, "chats"], ["Обучение", 8, "train"], ["База знаний", 5, "base"], ["ИИ-агент", 6, "agent"], ["Instagram", 4, "insta"]].map(([t, i, p]) => btn(icon(i) + t, "go", "", p)).join("")}${S.admin ? btn(icon(6) + "Платформа", "go", "", "platform") : ""}${btn(icon(2) + "Заказы · скоро", "soon")}${btn(icon(7) + "История · скоро", "soon")}</div></section>`;
+  return `<section><h2>Все разделы</h2><div class="sheet">${[["Обзор", 0, "home"], ["Диалоги", 1, "chats"], ["Обучение", 8, "train"], ["База знаний", 5, "base"], ["ИИ-агент", 6, "agent"], ["Задания", 8, "tasks"], ["Instagram", 4, "insta"]].map(([t, i, p]) => btn(icon(i) + t, "go", "", p)).join("")}${S.admin ? btn(icon(6) + "Платформа", "go", "", "platform") : ""}${btn(icon(2) + "Заказы · скоро", "soon")}${btn(icon(7) + "История · скоро", "soon")}</div></section>`;
 }
 
 
@@ -259,13 +259,65 @@ function pagePlatform() {
 }
 async function loadAdmin(action = "admin_overview", extra = {}) { S.adm = await api(action, extra); render(); }
 
-const TITLES = { platform: "Платформа", home: "Обзор", chats: "Диалоги", train: "Обучение", base: "База знаний", agent: "ИИ-агент", insta: "Instagram", more: "Ещё" };
+// ——— Задания агента и комментарии ———
+const CMODE = { off: "Выкл", words: "Стоп-слова", smart: "+ по смыслу", ask: "Спрашивать меня" };
+const TSTAT = { draft: ["Готовлю…", ""], running: ["Готовлю…", ""], review: ["Ждёт вашего «Да»", "orange"], sending: ["Выполняется…", ""], done: ["Готово", "green"], error: ["Ошибка", "orange"], active: ["Включено", "green"], paused: ["Пауза", ""] };
+const CSTAT = { pending: ["Ждёт решения", "orange"], hidden: ["Скрыт", ""], deleted: ["Удалён", ""], replied: ["Ответ в Direct", "green"], error: ["Ошибка", "orange"] };
+const tseg = (name, map, cur) => `<div class="tools" style="margin:6px 0 4px">${Object.entries(map).map(([k, t]) => btn(t, "tset", k === cur ? "primary" : "", name + ":" + k)).join("")}</div>`;
+let tasksTimer = null;
+async function loadTasks() {
+  const r = await api("tasks");
+  S.tk = r; if (!S.cset) S.cset = { mode: r.settings.comment_mode, action: r.settings.comment_action, reply: r.settings.comment_reply, words: (r.settings.comment_words || []).join(", "), days: "90" };
+  if (S.page === "tasks") render();
+  clearTimeout(tasksTimer);
+  if (r.tasks.some((t) => ["draft", "running", "sending"].includes(t.status))) tasksTimer = setTimeout(() => S.page === "tasks" && loadTasks().catch(() => {}), 4000);
+}
+function readCset() { if ($("#cw")) S.cset.words = $("#cw").value; }
+function taskCard(t) {
+  const [st, cl] = TSTAT[t.status] || [t.status, ""], p = t.preview || {};
+  let h = `<details${t.status === "review" ? " open" : ""}><summary>${esc(t.title)} <span class="badge ${cl}">${st}</span></summary>`;
+  if (t.result) h += `<p><small>${esc(t.result)}</small></p>`;
+  if (t.status === "review") {
+    if (t.kind === "broadcast") h += `<p>«${esc(p.text)}»</p><p class="muted">Получат: ${p.chats.length} клиентов, которые писали за последние 24 часа.</p><div class="tools">${btn("Отправить " + p.chats.length, "tYes", "primary", t.id)}${btn("Отмена", "tNo", "", t.id)}</div>`;
+    if (t.kind === "followup") h += (p.items || []).map((it, i) => `<label class="row" style="align-items:flex-start;margin:8px 0"><input type="checkbox" class="sel${t.id}" value="${esc(it.chat)}" checked style="width:auto;margin-top:4px"><span>${esc(it.text)}</span></label>`).join("") + `<div class="tools">${btn("Отправить выбранные", "tYes", "primary", t.id)}${btn("Отмена", "tNo", "", t.id)}</div>`;
+    if (t.kind === "comments_scan") h += `<p class="muted">Проверено ${p.checked} комментариев под ${p.posts} постами. Снимите галочку с тех, что надо оставить.</p>` + (p.found || []).map((c) => `<label class="row" style="align-items:flex-start;margin:8px 0"><input type="checkbox" class="sel${t.id}" value="${esc(c.id)}" checked style="width:auto;margin-top:4px"><span><b>@${esc(c.username || "?")}</b>: ${esc(c.text)}<br><small>${esc(c.reason)}${c.permalink ? ` · <a href="${esc(c.permalink)}" target="_blank">пост</a>` : ""}</small></span></label>`).join("") + `<div class="tools">${btn(t.params.action === "delete" ? "Удалить выбранные" : "Скрыть выбранные", "tYes", "primary", t.id)}${btn("Отмена", "tNo", "", t.id)}</div>`;
+  }
+  if (t.daily_at) h += `<div class="tools">${btn(t.status === "active" ? "Пауза" : "Включить", "tToggle", "", t.id)}${btn("Удалить", "tNo", "plain", t.id)}</div>`;
+  return h + `</details>`;
+}
+function pageTasks() {
+  const T = S.tk;
+  if (!T) return `<section><p class="empty">Загрузка…</p></section>`;
+  const c = S.cset;
+  let h = `<section class="wide"><div class="row between"><h2>Комментарии</h2><span class="badge${T.comments_on ? " green" : " orange"}">${T.comments_on ? "Подключены" : "Не подключены"}</span></div>`;
+  if (!T.comments_on) h += `<p class="muted">Агент пока не получает комментарии. Нажмите «Подключить». Если не получится — переподключите Instagram командой /instagram в боте (после того как в кабинете Meta добавлено разрешение на комментарии).</p><div class="tools">${btn("Подключить комментарии", "cSub", "primary")}</div>`;
+  h += `<p style="margin:12px 0 0"><small>Модерация</small></p>${tseg("mode", CMODE, c.mode)}
+<p style="margin:8px 0 0"><small>Что делать с плохими</small></p>${tseg("action", { hide: "Скрывать", delete: "Удалять" }, c.action)}
+<label style="display:block;margin-top:8px"><small>Стоп-слова через запятую</small><textarea id="cw" style="min-height:64px" placeholder="aldash, обман, развод, mat…">${esc(c.words)}</textarea></label>
+<p style="margin:8px 0 0"><small>Вопросы под постами («narxi?»)</small></p>${tseg("reply", { off: "Не отвечать", dm: "Отвечать в Direct" }, c.reply)}
+<p class="muted">«+ по смыслу» — агент сам замечает оскорбления и спам без стоп-слов. «Спрашивать меня» — ничего не скрывает сам, присылает вам. Скрытые можно вернуть.</p>
+<div class="tools">${btn("Сохранить", "cSave", "primary")}</div>
+<p style="margin:14px 0 0"><small>Проверить старые комментарии за</small></p>${tseg("days", { 7: "7 дней", 30: "30 дней", 90: "90 дней", 365: "Год" }, c.days)}
+<div class="tools">${btn("Найти плохие", "cScan")}</div></section>`;
+  h += `<section class="wide"><h2>Новое задание</h2><p class="muted">Агент всегда сначала показывает, кому и что отправит. Писать клиенту можно только в течение 24 часов после его последнего сообщения — правило Instagram.</p>
+<label style="display:block"><small>Рассылка тем, кто писал за 24 часа</small><textarea id="bt" maxlength="900" placeholder="Bugun Dyson fenlarga 10% chegirma 🔥"></textarea></label><div class="tools">${btn("Подготовить рассылку", "tBroad", "primary")}</div>
+<p style="margin:14px 0 0"><small>Напомнить тем, кто не ответил (агент пишет текст по теме разговора)</small></p>
+<div class="tools">${btn("Подготовить сейчас", "tFollow", "primary")}</div>
+<div class="row" style="margin-top:6px"><label style="flex:1"><small>Каждый день в</small><input id="ft" type="time" value="19:00"></label><div style="align-self:flex-end">${btn("Включить", "tFollowDaily")}</div></div>
+<p style="margin:14px 0 0"><small>Сводка в бот каждый день</small></p>
+<div class="row"><label style="flex:1"><small>Время</small><input id="rt" type="time" value="09:00"></label><div style="align-self:flex-end">${btn("Включить сводку", "tReport")}</div></div></section>`;
+  h += `<section class="wide"><h2>Задания · ${T.tasks.length}</h2>${T.tasks.length ? T.tasks.map(taskCard).join("") : `<p class="empty">Пока заданий нет.</p>`}</section>`;
+  h += `<section class="wide"><h2>Журнал комментариев</h2>${T.comments.length ? T.comments.map((x) => { const [st, cl] = CSTAT[x.status] || [x.status, ""]; return `<div style="padding:10px 0;border-top:1px solid #eef0f5"><div class="row between"><b>@${esc(x.username || "?")}</b><span class="badge ${cl}">${st}</span></div><p style="margin:4px 0">${esc(x.text)}</p><small>${esc(x.reason || "")} · ${when(x.created_at)}</small><div class="tools">${x.status === "pending" ? btn("Скрыть", "cAct", "primary", "hide:" + x.comment_id) + btn("Удалить", "cAct", "", "delete:" + x.comment_id) + btn("Оставить", "cAct", "plain", "keep:" + x.comment_id) : x.status === "hidden" ? btn("Вернуть", "cAct", "", "unhide:" + x.comment_id) : ""}</div></div>`; }).join("") : `<p class="empty">Здесь появятся скрытые комментарии и ответы в Direct.</p>`}</section>`;
+  return h;
+}
+
+const TITLES = { tasks: "Задания", platform: "Платформа", home: "Обзор", chats: "Диалоги", train: "Обучение", base: "База знаний", agent: "ИИ-агент", insta: "Instagram", more: "Ещё" };
 function render() {
   const sh = S.shop, waitN = S.chats.filter(needs).length;
-  const nav = `<footer class="mobnav">${NAV.map(([p, ic, t]) => `<button class="${S.page === p || (p === "more" && ["agent", "insta", "platform"].includes(S.page)) ? "active" : ""}" data-a="go" data-v="${p}">${icon(ic, 21)}${t}${p === "chats" && waitN ? `<span class="nb">${waitN}</span>` : ""}</button>`).join("")}</footer>`;
+  const nav = `<footer class="mobnav">${NAV.map(([p, ic, t]) => `<button class="${S.page === p || (p === "more" && ["agent", "insta", "platform", "tasks"].includes(S.page)) ? "active" : ""}" data-a="go" data-v="${p}">${icon(ic, 21)}${t}${p === "chats" && waitN ? `<span class="nb">${waitN}</span>` : ""}</button>`).join("")}</footer>`;
   const head = `<div class="mobhead"><b>SAVDO <span>AI</span></b>${sh ? btn(esc(S.link ? "@" + S.link.ig_username : "Мой магазин") + " ▾", "go", "", "insta") : ""}</div>`;
   if (!sh) { $("#app").innerHTML = head + `<main><section><p>${esc(S.error || "Загрузка…")}</p></section></main>`; return; }
-  const body = { home: pageHome, chats: pageChats, train: pageTrain, base: pageBase, agent: pageAgent, insta: pageInsta, more: pageMore, platform: pagePlatform }[S.page]();
+  const body = { home: pageHome, chats: pageChats, train: pageTrain, base: pageBase, agent: pageAgent, insta: pageInsta, more: pageMore, platform: pagePlatform, tasks: pageTasks }[S.page]();
   const title = S.page === "chats" && S.chat ? "" : `<div class="row between" style="margin-bottom:10px"><h1>${TITLES[S.page]}</h1><span class="badge ${sh.mode === "live" ? "green" : sh.mode === "off" ? "orange" : ""}">${MODES[sh.mode][0]}</span></div>`;
   $("#app").innerHTML = head + `<main>${title}${body}</main>` + nav;
   const log = $("#log"); if (log) log.scrollTop = log.scrollHeight;
@@ -296,7 +348,19 @@ document.addEventListener("click", async (e) => {
   const a = b.dataset.a, v = b.dataset.v;
   try {
     if (a === "close") return dlg.close();
-    if (a === "go") { S.page = v; S.chat = null; S.editId = null; S.aiDraft = null; if (tg) tg.BackButton.hide(); render(); scrollTo(0, 0); if (v === "platform") await loadAdmin(); return; }
+    if (a === "go") { S.page = v; S.chat = null; S.editId = null; S.aiDraft = null; if (tg) tg.BackButton.hide(); render(); scrollTo(0, 0); if (v === "platform") await loadAdmin(); if (v === "tasks") await loadTasks(); return; }
+    if (a === "tset") { readCset(); const [k, val] = v.split(":"); S.cset[k] = val; return render(); }
+    if (a === "cSave") { readCset(); await api("comment_settings", { settings: S.cset }); haptic("success"); return toast("Сохранено ✅"); }
+    if (a === "cSub") { b.disabled = true; try { await api("comments_subscribe"); haptic("success"); toast("Комментарии подключены ✅"); await loadTasks(); } finally { b.disabled = false; } return; }
+    if (a === "cScan") { await api("task_create", { kind: "comments_scan", params: { days: Number(S.cset.days), smart: S.cset.mode !== "words", action: S.cset.action } }); toast("Проверяю комментарии…"); return loadTasks(); }
+    if (a === "cAct") { const i = v.indexOf(":"); await api("comment_action", { act: v.slice(0, i), comment_id: v.slice(i + 1) }); haptic("success"); toast("Готово ✅"); return loadTasks(); }
+    if (a === "tBroad") { const text = $("#bt").value.trim(); if (text.length < 2) return toast("Напишите текст рассылки"); await api("task_create", { kind: "broadcast", params: { text } }); toast("Готовлю список получателей…"); return loadTasks(); }
+    if (a === "tFollow") { await api("task_create", { kind: "followup", params: {} }); toast("Готовлю напоминания…"); return loadTasks(); }
+    if (a === "tFollowDaily") { await api("task_create", { kind: "followup", params: {}, daily_at: $("#ft").value }); haptic("success"); toast("Включено ✅"); return loadTasks(); }
+    if (a === "tReport") { await api("task_create", { kind: "report", daily_at: $("#rt").value }); haptic("success"); toast("Сводка включена ✅"); return loadTasks(); }
+    if (a === "tYes") { const sel = [...document.querySelectorAll(".sel" + v)]; const selected = sel.length ? sel.filter((x) => x.checked).map((x) => x.value) : undefined; if (selected && !selected.length) return toast("Ничего не выбрано"); b.disabled = true; await api("task_confirm", { id: Number(v), selected }); haptic("success"); toast("Выполняю…"); return loadTasks(); }
+    if (a === "tNo") { await api("task_cancel", { id: Number(v) }); toast("Отменено"); return loadTasks(); }
+    if (a === "tToggle") { await api("task_toggle", { id: Number(v) }); return loadTasks(); }
     if (a === "topup") return pop("Пополнить баланс", `<p>${esc(S.ai.topup_text)}</p><p class="muted">Ваш номер магазина: <b>${esc(S.shop.id)}</b> — укажите его при оплате.</p>`);
     if (a === "tariff") {
       const t = S.ai.tariffs.find((x) => x.id === v); if (!t || t.id === S.ai.settings.tariff) return;
