@@ -3,83 +3,96 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>SAVDO AI</title>
+<title>Voxa</title>
+<link rel="icon" href="icon.svg">
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
-*{box-sizing:border-box}
-body{margin:0;background:#edf0f7;color:#191d31;font:16px/1.45 Inter,"Segoe UI",-apple-system,Roboto,Arial,sans-serif}
-button,input,textarea,select{color:inherit;background:#fff;border:1px solid #dfe2eb;border-radius:10px;padding:10px 14px;font:500 14px/1.4 inherit;font-family:inherit;max-width:100%}
-button,select{cursor:pointer}button{display:flex;align-items:center;gap:8px;min-height:42px}
-button:active{transform:scale(.98)}button:disabled{opacity:.55}
-button.primary{background:#6351e8;color:#fff;border-color:transparent}
-.plain{border:0;background:none;color:#614bdf;padding:6px;min-height:36px}
-input,textarea{width:100%;font-size:16px}textarea{min-height:96px;resize:vertical;line-height:1.55}
-textarea:focus,input:focus,button:focus-visible{outline:3px solid #947dfa80;outline-offset:1px}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{--bg:var(--tg-theme-secondary-bg-color,#EFEFF4);--sec:var(--tg-theme-section-bg-color,var(--tg-theme-bg-color,#fff));--tx:var(--tg-theme-text-color,#000);--hint:var(--tg-theme-hint-color,#707579);--acc:var(--tg-theme-button-color,#007AFF);--btx:var(--tg-theme-button-text-color,#fff);--link:var(--tg-theme-link-color,#007AFF);--des:var(--tg-theme-destructive-text-color,#E53935);--sep:var(--tg-theme-section-separator-color,rgba(60,60,67,.18));--shead:var(--tg-theme-section-header-text-color,var(--hint));--ter:color-mix(in srgb,var(--tx) 6%,var(--sec));--ok:#1E7F34;--okbg:rgba(52,199,89,.16);--or:#B35600;--orbg:rgba(255,149,0,.16);--segon:#fff;--vx1:#6D3BFF;--vx2:#C13CFF;--vx3:#FF5C7A}
+:root[data-scheme=dark]{--ok:#34C759;--or:#FF9F0A;--segon:#5A5A5E}
+@media (prefers-color-scheme:dark){:root:not([data-scheme=light]){--bg:var(--tg-theme-secondary-bg-color,#0F0F0F);--sec:var(--tg-theme-section-bg-color,var(--tg-theme-bg-color,#212121));--tx:var(--tg-theme-text-color,#fff);--hint:var(--tg-theme-hint-color,#AAAAAA);--acc:var(--tg-theme-button-color,#2990FF);--link:var(--tg-theme-link-color,#2990FF);--des:var(--tg-theme-destructive-text-color,#FF5C5C);--sep:var(--tg-theme-section-separator-color,rgba(255,255,255,.10));--ok:#34C759;--or:#FF9F0A;--segon:#5A5A5E}}
+body{margin:0;background:var(--bg);color:var(--tx);font:17px/1.35 -apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,Roboto,"Segoe UI",Arial,sans-serif;-webkit-font-smoothing:antialiased}
+button,input,textarea,select{color:inherit;background:var(--ter);border:0;border-radius:12px;padding:10px 14px;font:500 16px/1.3 inherit;font-family:inherit;max-width:100%}
+input,textarea,select{background:var(--bg);border:1px solid var(--sep)}
+button,select{cursor:pointer}button{display:flex;align-items:center;gap:8px;min-height:44px;color:var(--link);font-weight:600;justify-content:center}
+button:active{opacity:.7}button:disabled{opacity:.45}
+button.primary{background:var(--acc);color:var(--btx)}
+.plain{border:0;background:none;color:var(--link);padding:6px;min-height:36px;font-weight:500}
+input,textarea{width:100%;font-size:16px}textarea{min-height:96px;resize:vertical;line-height:1.45}
+textarea:focus,input:focus,select:focus{outline:2px solid var(--acc);outline-offset:0}button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 svg{flex:none;vertical-align:middle}
-h1,h2,h3,p{margin:0}h1{font-size:22px;letter-spacing:-.8px}h2{font-size:18px;letter-spacing:-.35px}h3{font-size:15px}
-p{margin:8px 0;overflow-wrap:anywhere}small,.muted{color:#71778d;font-size:13px}
+h1,h2,h3,p{margin:0}h1{font-size:34px;line-height:41px;font-weight:700;letter-spacing:-.4px}h2{font-size:17px;font-weight:600}h3{font-size:16px;font-weight:600}
+p{margin:8px 0;overflow-wrap:anywhere}small,.muted{color:var(--hint);font-size:14px}
 .row{display:flex;align-items:center;gap:10px}.between{justify-content:space-between;flex-wrap:wrap}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-#app{max-width:490px;margin:auto;background:#f6f7fb;min-height:100dvh;box-shadow:0 0 48px #25245a0c}
-.mobhead{display:flex;align-items:center;justify-content:space-between;padding:16px 14px 4px}
-.mobhead b{font-size:20px;letter-spacing:-.7px}.mobhead b span{color:#674bea}
-.mobhead button{color:#6245dc;background:#ece8ff;border:0;font-weight:600;min-height:36px;padding:6px 12px}
-main{padding:10px 14px calc(100px + env(safe-area-inset-bottom))}
-section{background:#fff;border:1px solid #e5e7ef;border-radius:17px;padding:14px;box-shadow:0 2px 4px #19142f03;min-width:0}
-.wide{margin-top:14px}
-.badge{display:inline-flex;align-items:center;gap:6px;border-radius:7px;font-size:12px;padding:4px 8px;color:#6142c9;background:#f1eeff;font-weight:600;white-space:nowrap}
-.green{color:#12775b;background:#e2f8ee}.orange{color:#a15b17;background:#fff1dc}
-.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:14px 0}
-.metric{padding:12px}.label{display:flex;align-items:center;gap:6px;font-size:12px;color:#52596e}
-.tile{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:8px}
-.big{font-size:26px;letter-spacing:-1px;font-weight:650;margin:8px 0 2px}
+#app{max-width:520px;margin:auto;min-height:100dvh}
+.mobhead{display:flex;align-items:center;justify-content:space-between;padding:12px 16px 2px;min-height:52px}
+.brand{display:flex;align-items:center;gap:9px}.brand b{font-size:19px;font-weight:700;letter-spacing:-.4px}
+.mobhead button{color:var(--link);background:var(--sec);font-weight:500;font-size:15px;min-height:34px;padding:6px 12px;border-radius:999px}
+main{padding:6px 16px calc(96px + env(safe-area-inset-bottom))}
+section{background:var(--sec);border-radius:12px;padding:14px 16px;min-width:0}
+.wide{margin-top:22px}
+.badge{display:inline-flex;align-items:center;gap:6px;border-radius:999px;font-size:13px;padding:3px 10px;color:var(--link);background:color-mix(in srgb,var(--acc) 14%,transparent);font-weight:600;white-space:nowrap}
+.green{color:var(--ok);background:var(--okbg)}.orange{color:var(--or);background:var(--orbg)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:14px 0 22px}
+.metric{padding:12px 14px}.label{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--hint)}
+.tile{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:8px;color:#fff}
+.big{font-size:28px;letter-spacing:-.5px;font-weight:700;margin:8px 0 0}
 .plot{display:block;width:100%;height:150px;overflow:visible}
-.legend{font-size:12px;color:#555b71;margin:10px 0;display:flex;gap:16px;flex-wrap:wrap}.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px}
+.legend{font-size:13px;color:var(--hint);margin:10px 0;display:flex;gap:16px;flex-wrap:wrap}.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px}
 .welcome{overflow:hidden;padding:0}
-.welcomeTitle{position:relative;isolation:isolate;overflow:hidden;background:radial-gradient(circle at 82% 60%,#7656f9,transparent 40%),linear-gradient(118deg,#1c173e,#4030a7);color:#fff;padding:17px}
-.welcomeTitle small{color:#c7c1ff;letter-spacing:2px;font-size:11px;font-weight:700}
-.welcomeTitle h2{font-size:21px;margin:8px 0}.welcomeTitle p{color:#eeeaff;margin:0;font-size:14px;line-height:1.55}
-.ribbon{position:absolute;right:2%;top:50%;z-index:-1;opacity:.25}.ribbon i{width:220px;height:106px;position:absolute;left:-110px;top:-53px;border:1px solid #cceeffb5;border-radius:50%}
-.tools{display:flex;flex-wrap:wrap;gap:9px;margin:12px 0}.welcome .tools{margin:12px}
-.tools button{flex:1;justify-content:center}
-.thread{display:block;padding:13px 2px;width:100%;border:0;border-radius:0;border-bottom:1px solid #ececf5;text-align:left;background:none}
-.thread>b,.thread>span{display:flex;align-items:center;justify-content:space-between;gap:8px}
-.thread p{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;margin:6px 0;color:#535c73}
-.empty{padding:20px;text-align:center;color:#71778d}
-.chat{display:flex;flex-direction:column;gap:8px;margin:12px 0}
-.turn{white-space:pre-wrap;background:#fff;border:1px solid #ececf5;padding:10px 14px;border-radius:15px 15px 15px 3px;max-width:88%;align-self:flex-start;overflow-wrap:anywhere}
-.turn small{display:block;font-size:11px;margin-top:3px}
-.turn.mine{background:#6046da;color:#fff;border-color:transparent;align-self:flex-end;border-radius:15px 15px 3px 15px}.turn.mine small{color:#e7e3ff}
-.draft{border:2px dashed #6351e8;border-radius:15px;padding:12px;background:#fff;align-self:flex-end;max-width:92%}
-.warn{background:#fff1dc;color:#8a4b0f;border-radius:14px;padding:10px 12px;display:flex;gap:10px;align-items:center;font-size:14px}
-.log{background:linear-gradient(145deg,#f4f3ff,#f6f8fb);border-radius:16px;display:flex;flex-direction:column;gap:10px;padding:14px;margin:12px 0;min-height:140px;max-height:42dvh;overflow:auto}
-details{border-top:1px solid #e5e6f1;padding:12px 0;overflow-wrap:anywhere}summary{cursor:pointer;font-weight:600}
-.chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:8px 0}.chips button{flex:none;border-radius:99px;min-height:36px;padding:6px 12px;background:#f1eeff;color:#5642d1;border:0;font-weight:600}
-.mode{display:flex;width:100%;text-align:left;justify-content:space-between;padding:14px;border-radius:14px;margin-top:8px}
-.mode.on{border-color:#6351e8;background:#f7f6ff}
-.sheet{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}.sheet button{padding:16px 10px;font-size:14px;text-align:left;min-height:56px}
-.mobnav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:min(490px,100%);z-index:12;background:#fffffff5;backdrop-filter:blur(15px);padding:7px 5px calc(7px + env(safe-area-inset-bottom));border-top:1px solid #e7e8f0;display:flex}
-.mobnav button{flex:1;display:grid;gap:4px;justify-items:center;border:0;background:transparent;font-weight:600;font-size:11px;color:#777e91;padding:8px 0;position:relative}
-.mobnav button.active{color:#6748ec;background:#f1edff;border-radius:14px}
-.nb{position:absolute;top:2px;left:calc(50% + 6px);background:#ed9046;color:#fff;font-size:10px;min-width:17px;height:17px;border-radius:9px;display:grid;place-items:center;padding:0 4px}
-dialog{border:0;border-radius:22px;width:min(94vw,468px);padding:16px;max-height:88dvh;overflow:auto}dialog::backdrop{background:#12143666}
-#toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:#202034;color:#fff;border-radius:12px;padding:12px 18px;z-index:30;max-width:90vw;width:max-content;display:none}
+.welcomeTitle{position:relative;isolation:isolate;overflow:hidden;background:radial-gradient(circle at 85% 20%,#ffffff40,transparent 45%),linear-gradient(125deg,var(--vx1),var(--vx2) 60%,var(--vx3));color:#fff;padding:18px}
+.welcomeTitle small{color:#ffffffd0;letter-spacing:2px;font-size:11px;font-weight:700}
+.welcomeTitle h2{font-size:21px;margin:8px 0}.welcomeTitle p{color:#fff;margin:0;font-size:15px;line-height:1.5}
+.ribbon{position:absolute;right:2%;top:50%;z-index:-1;opacity:.25}.ribbon i{width:220px;height:106px;position:absolute;left:-110px;top:-53px;border:1px solid #ffffffb5;border-radius:50%}
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.welcome .tools{margin:14px 16px}
+.tools button{flex:1}
+.thread{display:block;padding:11px 0;width:100%;border:0;border-radius:0;border-bottom:.5px solid var(--sep);text-align:left;background:none;color:var(--tx);font-weight:400}
+.thread:last-child{border-bottom:0}
+.thread>b,.thread>span{display:flex;align-items:center;justify-content:space-between;gap:8px}.thread>b{font-weight:600}
+.thread p{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;margin:3px 0;color:var(--hint);font-size:15px}
+.empty{padding:20px;text-align:center;color:var(--hint)}
+.chat{display:flex;flex-direction:column;gap:6px;margin:12px 0}
+.turn{white-space:pre-wrap;background:var(--sec);padding:8px 12px;border-radius:18px 18px 18px 6px;max-width:85%;align-self:flex-start;overflow-wrap:anywhere;font-size:16px}
+.turn small{display:block;font-size:11px;margin-top:2px}
+.turn.mine{background:var(--acc);color:var(--btx);align-self:flex-end;border-radius:18px 18px 6px 18px}.turn.mine small{color:color-mix(in srgb,var(--btx) 75%,transparent)}
+.draft{border:2px dashed var(--acc);border-radius:16px;padding:12px;background:var(--sec);align-self:flex-end;max-width:92%}
+.warn{background:var(--orbg);color:var(--or);border-radius:12px;padding:10px 12px;display:flex;gap:10px;align-items:center;font-size:15px}
+.log{background:var(--bg);border-radius:12px;display:flex;flex-direction:column;gap:6px;padding:12px;margin:12px 0;min-height:140px;max-height:42dvh;overflow:auto}
+details{border-top:.5px solid var(--sep);padding:12px 0;overflow-wrap:anywhere}details:first-of-type{border-top:0}summary{cursor:pointer;font-weight:500}
+.chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:8px 0}.chips button{flex:none;border-radius:999px;min-height:34px;padding:6px 14px;background:color-mix(in srgb,var(--acc) 12%,transparent);color:var(--link);font-size:15px}
+.chips button.on{background:var(--acc);color:var(--btx)}
+.mode{display:flex;width:100%;text-align:left;justify-content:space-between;padding:12px 14px;border-radius:12px;margin-top:8px;color:var(--tx);font-weight:400;background:var(--bg);border:1.5px solid transparent}
+.mode.on{border-color:var(--acc)}
+.sheet{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}.sheet button{padding:14px 12px;font-size:15px;text-align:left;min-height:56px;justify-content:flex-start;color:var(--tx);background:var(--bg)}
+.sheet button svg{color:var(--link)}
+.mobnav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:min(520px,100%);z-index:12;background:color-mix(in srgb,var(--sec) 92%,transparent);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);padding:6px 4px calc(6px + env(safe-area-inset-bottom));border-top:.5px solid var(--sep);display:flex}
+.mobnav button{flex:1;display:grid;gap:2px;justify-items:center;border:0;background:transparent;font-weight:600;font-size:10px;color:var(--hint);padding:4px 0;position:relative;min-height:48px;border-radius:0}
+.mobnav button svg{width:26px;height:26px}
+.mobnav button.active{color:var(--acc)}
+.nb{position:absolute;top:0;left:calc(50% + 8px);background:#FF3B30;color:#fff;font-size:11px;min-width:18px;height:18px;border-radius:9px;display:grid;place-items:center;padding:0 5px}
+dialog{border:0;border-radius:16px;width:min(94vw,480px);padding:16px;max-height:88dvh;overflow:auto;background:var(--sec);color:var(--tx)}dialog::backdrop{background:#0008}
+#toast{position:fixed;bottom:96px;left:50%;transform:translateX(-50%);background:color-mix(in srgb,var(--tx) 88%,transparent);color:var(--sec);border-radius:12px;padding:12px 18px;z-index:30;max-width:90vw;width:max-content;display:none;font-size:15px}
+.segc{background:var(--ter);border-radius:10px;padding:2px;gap:2px;flex-wrap:nowrap}.segc button{background:transparent;color:var(--tx);min-height:34px;font-size:14px;padding:6px 4px;font-weight:500;border-radius:8px;line-height:1.15}.segc button.primary{background:var(--segon);color:var(--tx);font-weight:600;box-shadow:0 2px 6px rgba(0,0,0,.14)}
 </style>
 </head>
 <body>
-<div id="app"><div class="mobhead"><b>SAVDO <span>AI</span></b></div><main><p class="empty">Загрузка…</p></main></div>
+<div id="app"><div class="mobhead"><span class="brand"><b>Voxa</b></span></div><main><p class="empty">Загрузка…</p></main></div>
 <dialog></dialog>
 <div id="toast"></div>
 <script>
 {
 const API = "https://plvitbkrktpxmdkavjkv.supabase.co/functions/v1/miniapp-api";
 const tg = window.Telegram && Telegram.WebApp && Telegram.WebApp.initData ? Telegram.WebApp : null;
-if (tg) { tg.ready(); tg.expand(); try { tg.setHeaderColor("#f6f7fb"); tg.setBackgroundColor("#edf0f7"); } catch (e) {} }
+const scheme = () => { document.documentElement.dataset.scheme = tg ? tg.colorScheme : (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"); };
+scheme();
+if (tg) { tg.ready(); tg.expand(); try { tg.setHeaderColor("secondary_bg_color"); tg.setBackgroundColor("secondary_bg_color"); tg.setBottomBarColor && tg.setBottomBarColor("secondary_bg_color"); } catch (e) {} tg.onEvent("themeChanged", scheme); }
+const LOGO = (n = 30) => `<svg width="${n}" height="${n}" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="vxg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6D3BFF"/><stop offset=".55" stop-color="#C13CFF"/><stop offset="1" stop-color="#FF5C7A"/></linearGradient></defs><rect width="64" height="64" rx="16" fill="url(#vxg)"/>${[[12,12],[18.7,19],[25.3,15],[32,22],[38.7,15],[45.3,19],[52,12]].map(([x,h],i)=>`<rect x="${x-2.5}" y="${(18+(1-Math.abs(i-3)/3)*27-h/2).toFixed(1)}" width="5" height="${h}" rx="2.5" fill="#fff"/>`).join("")}<path d="M32 8C32.7 12.3 33.7 13.3 38 14C33.7 14.7 32.7 15.7 32 20C31.3 15.7 30.3 14.7 26 14C30.3 13.3 31.3 12.3 32 8Z" fill="#FFE27A"/></svg>`;
 const $ = (s) => document.querySelector(s), dlg = $("dialog");
 const esc = (s) => String(s ?? "").replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;");
 const paths = ["M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z", "M4 17H2V4h20v13H10l-6 4zM7 9h10M7 12h6", "M5 7h14l2 14H3zM9 9V5a3 3 0 016 0v4", "M3 10v11h18V10M2 10l2-7h16l2 7q-3 4-5 0-3 4-5 0-3 4-5 0-3 4-5 0M9 21v-7h6v7", "M8 3h8q5 0 5 5v8q0 5-5 5H8q-5 0-5-5V8q0-5 5-5M16 12a4 4 0 11-8 0 4 4 0 018 0M17 7h.1", "M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5q-6-2-10 1v14", "M5 7h14q2 0 2 2v10H3V9q0-2 2-2M12 7V3M8 12v2M16 12v2", "M3 12a9 9 0 109-9 9 9 0 00-9 9M12 7v5l4 2", "M2 8l10-5 10 5-10 5zM5 10v6q7 6 14 0v-6M22 8v8", "M4 6h16M4 12h16M4 18h16", "M3 12L21 4l-4 16-6-5 6-7-9 6z", "M15 6l-6 6 6 6"];
 const icon = (i, n = 19) => `<svg width="${n}" height="${n}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${paths[i]}"/></svg>`;
-const COLORS = ["#6d56ec", "#18b498", "#ed9046", "#3986ec"];
+const COLORS = ["#5856D6", "#34C759", "#FF9500", "#007AFF"];
 const MODES = { draft: ["Черновики", "Ответы агента приходят вам, клиенту ничего не уходит"], live: ["Автоответы", "Агент сам отвечает клиентам в Direct"], off: ["Выключен", "Агент молчит, сообщения только сохраняются"] };
 const SNIPS = [["Товар", "Товар: название — цена — что входит"], ["Доставка", "Доставка: куда, сколько стоит, сроки"], ["Оплата", "Оплата: наличные, Click, Payme…"], ["Возврат", "Возврат: условия и сроки"], ["Гарантия", "Гарантия: срок"], ["График", "График: дни и часы работы"]];
 const NAV = [["home", 0, "Обзор"], ["chats", 1, "Диалоги"], ["train", 8, "Обучение"], ["base", 5, "База"], ["more", 9, "Ещё"]];
@@ -110,11 +123,11 @@ function plot(days) {
     const pts = vals.map((v, i) => [i * w / 6, h - h * v / top]);
     let p = "M0 " + pts[0][1];
     pts.slice(1).forEach(([x, y], j) => { const m = (x + pts[j][0]) / 2; p += ` C${m} ${pts[j][1]} ${m} ${y} ${x} ${y}`; });
-    return `<path fill="none" stroke="${c}" stroke-width="3" d="${p}"/>` + pts.map(([x, y], i) => `<circle cx="${x}" cy="${y}" r="3.5" fill="${c}" stroke="#fff"><title>${vals[i]}</title></circle>`).join("");
+    return `<path fill="none" stroke="${c}" stroke-width="3" d="${p}"/>` + pts.map(([x, y], i) => `<circle cx="${x}" cy="${y}" r="3.5" fill="${c}" style="stroke:var(--sec)"><title>${vals[i]}</title></circle>`).join("");
   };
-  const grid = [0, 1, 2, 3, 4].map((i) => `<path stroke="#e6e8f0" stroke-dasharray="4 4" d="M0 ${h * i / 4}h${w}"/><text x="-10" text-anchor="end" y="${h * i / 4 + 4}">${top * (4 - i) / 4}</text>`).join("");
+  const grid = [0, 1, 2, 3, 4].map((i) => `<path style="stroke:var(--sep)" stroke-dasharray="4 4" d="M0 ${h * i / 4}h${w}"/><text x="-10" text-anchor="end" y="${h * i / 4 + 4}">${top * (4 - i) / 4}</text>`).join("");
   const labels = days.map((_, i) => `<text x="${w * i / 6}" y="${h + 26}" text-anchor="middle">${new Date(Date.now() - (6 - i) * 86400000).toLocaleDateString("ru-RU", { day: "numeric", month: "short" }).replace(".", "")}</text>`).join("");
-  return `<svg class="plot" viewBox="-34 -12 602 ${h + 44}" preserveAspectRatio="none" font-size="13" fill="#74798e">${grid}${line(days.map((d) => d[0]), COLORS[0])}${line(days.map((d) => d[1]), COLORS[1])}${labels}</svg>`;
+  return `<svg class="plot" viewBox="-34 -12 602 ${h + 44}" preserveAspectRatio="none" font-size="13" style="fill:var(--hint)">${grid}${line(days.map((d) => d[0]), COLORS[0])}${line(days.map((d) => d[1]), COLORS[1])}${labels}</svg>`;
 }
 
 function threads(items) {
@@ -130,9 +143,9 @@ function pageHome() {
   const sum = (i) => d.reduce((a, x) => a + x[i], 0), waitN = S.chats.filter(needs).length;
   let h = "";
   if (!l || (sh.setup_step != null && sh.setup_step < 5)) {
-    h += `<section class="welcome"><div class="welcomeTitle"><small>SAVDO AI &nbsp;/&nbsp; TELEGRAM</small><h2>${l ? "Ответьте на вопросы бота" : "Подключите Instagram"}</h2><p>${l ? `Бот задаёт 5 вопросов о магазине: доставка, оплата, возврат, гарантия, график. Отвечено: ${sh.setup_step} из 5.` : "Агент начнёт готовить ответы клиентам, как только вы подключите профиль магазина."}</p><div class="ribbon" aria-hidden="true">${Array.from({ length: 28 }, (_, i) => `<i style="transform:rotate(${i * 4}deg) translateX(${i * 1.05}px)"></i>`).join("")}</div></div><div class="tools">${l ? btn("Обучение агента", "go", "primary", "train") : btn(icon(4) + " Подключить Instagram", "connect", "primary")}${btn("+ Товары и доставка", "go", "", "base")}</div></section>`;
+    h += `<section class="welcome"><div class="welcomeTitle"><small>VOXA &nbsp;/&nbsp; TELEGRAM</small><h2>${l ? "Ответьте на вопросы бота" : "Подключите Instagram"}</h2><p>${l ? `Бот задаёт 5 вопросов о магазине: доставка, оплата, возврат, гарантия, график. Отвечено: ${sh.setup_step} из 5.` : "Агент начнёт готовить ответы клиентам, как только вы подключите профиль магазина."}</p><div class="ribbon" aria-hidden="true">${Array.from({ length: 28 }, (_, i) => `<i style="transform:rotate(${i * 4}deg) translateX(${i * 1.05}px)"></i>`).join("")}</div></div><div class="tools">${l ? btn("Обучение агента", "go", "primary", "train") : btn(icon(4) + " Подключить Instagram", "connect", "primary")}${btn("+ Товары и доставка", "go", "", "base")}</div></section>`;
   }
-  h += `<div class="grid">` + [["Диалоги за 7 дней", sum(0), 1], ["Ответил агент", sum(1), 6], ["Менеджеру", sum(2), 7], ["Ждут сейчас", waitN, 1]].map(([t, v, ic], i) => `<section class="metric"><div class="label"><span class="tile" style="background:${COLORS[i]}17;color:${COLORS[i]}">${icon(ic, 16)}</span>${t}</div><div class="big">${v}</div></section>`).join("") + `</div>`;
+  h += `<div class="grid">` + [["Диалоги за 7 дней", sum(0), 1], ["Ответил агент", sum(1), 6], ["Менеджеру", sum(2), 7], ["Ждут сейчас", waitN, 1]].map(([t, v, ic], i) => `<section class="metric"><div class="label"><span class="tile" style="background:${COLORS[i]}">${icon(ic, 16)}</span>${t}</div><div class="big">${v}</div></section>`).join("") + `</div>`;
   h += `<section><div class="row between"><h2>Динамика диалогов</h2><small>7 дней</small></div><div class="legend"><span><i class="dot" style="background:${COLORS[0]}"></i>Все диалоги</span><span><i class="dot" style="background:${COLORS[1]}"></i>Ответил агент</span></div>${plot(d)}</section>`;
   h += `<section class="wide"><div class="row between"><h2>Ждут ответа · ${waitN}</h2>${btn("Все диалоги", "go", "plain", "chats")}</div>${threads(S.chats.filter(needs).slice(0, 5))}</section>`;
   return h;
@@ -142,7 +155,7 @@ function pageChats() {
   if (S.chat) return pageChat();
   const q = S.q.toLowerCase();
   const items = S.chats.filter((c) => (S.filter === "all" || (S.filter === "wait" ? c.waiting : c.drafts > 0)) && (!q || (cname(c.chat) + " " + (c.last.text || "")).toLowerCase().includes(q)));
-  return `<section><div class="tools" style="margin-top:0"><input id="q" placeholder="Поиск по сообщениям" value="${esc(S.q)}"></div><div class="chips">${[["all", "Все · " + S.chats.length], ["wait", "Менеджеру"], ["draft", "Черновики"]].map(([k, t]) => `<button data-a="filter" data-v="${k}" style="${S.filter === k ? "background:#6351e8;color:#fff" : ""}">${t}</button>`).join("")}</div>${threads(items)}</section>`;
+  return `<section><div class="tools" style="margin-top:0"><input id="q" placeholder="Поиск по сообщениям" value="${esc(S.q)}"></div><div class="chips">${[["all", "Все · " + S.chats.length], ["wait", "Менеджеру"], ["draft", "Черновики"]].map(([k, t]) => `<button data-a="filter" data-v="${k}" class="${S.filter === k ? "on" : ""}">${t}</button>`).join("")}</div>${threads(items)}</section>`;
 }
 
 function pageChat() {
@@ -197,7 +210,7 @@ function modelSelect(id, list, cur, def, all) {
   const items = cur && !list.find((m) => m.id === cur) ? [...list, all.find((m) => m.id === cur) || { id: cur, label: cur + " (назначена)" }] : list;
   return `<select id="${id}" style="width:100%;margin-top:4px"><option value="">По умолчанию${d ? " — " + esc(d.label) : ""}</option>${items.map((m) => `<option value="${esc(m.id)}"${m.id === cur ? " selected" : ""}>${esc(m.label)} · ${per1k(m)}</option>`).join("")}</select>`;
 }
-const seg = (name, map, cur) => `<div class="tools" style="margin:6px 0 4px">${Object.entries(map).map(([k, t]) => btn(t, "aiset", k === cur ? "primary" : "", name + ":" + k)).join("")}</div>`;
+const seg = (name, map, cur) => `<div class="tools segc" style="margin:6px 0 4px">${Object.entries(map).map(([k, t]) => btn(t, "aiset", k === cur ? "primary" : "", name + ":" + k)).join("")}</div>`;
 function readAI() {
   const d = S.aiDraft; if (!d) return;
   if ($("#rm")) d.reply_model = $("#rm").value || null;
@@ -263,7 +276,7 @@ async function loadAdmin(action = "admin_overview", extra = {}) { S.adm = await 
 const CMODE = { off: "Выкл", words: "Стоп-слова", smart: "+ по смыслу", ask: "Спрашивать меня" };
 const TSTAT = { draft: ["Готовлю…", ""], running: ["Готовлю…", ""], review: ["Ждёт вашего «Да»", "orange"], sending: ["Выполняется…", ""], done: ["Готово", "green"], error: ["Ошибка", "orange"], active: ["Включено", "green"], paused: ["Пауза", ""] };
 const CSTAT = { pending: ["Ждёт решения", "orange"], hidden: ["Скрыт", ""], deleted: ["Удалён", ""], replied: ["Ответ в Direct", "green"], error: ["Ошибка", "orange"] };
-const tseg = (name, map, cur) => `<div class="tools" style="margin:6px 0 4px">${Object.entries(map).map(([k, t]) => btn(t, "tset", k === cur ? "primary" : "", name + ":" + k)).join("")}</div>`;
+const tseg = (name, map, cur) => `<div class="tools segc" style="margin:6px 0 4px">${Object.entries(map).map(([k, t]) => btn(t, "tset", k === cur ? "primary" : "", name + ":" + k)).join("")}</div>`;
 let tasksTimer = null;
 async function loadTasks() {
   const r = await api("tasks");
@@ -307,7 +320,7 @@ function pageTasks() {
 <p style="margin:14px 0 0"><small>Сводка в бот каждый день</small></p>
 <div class="row"><label style="flex:1"><small>Время</small><input id="rt" type="time" value="09:00"></label><div style="align-self:flex-end">${btn("Включить сводку", "tReport")}</div></div></section>`;
   h += `<section class="wide"><h2>Задания · ${T.tasks.length}</h2>${T.tasks.length ? T.tasks.map(taskCard).join("") : `<p class="empty">Пока заданий нет.</p>`}</section>`;
-  h += `<section class="wide"><h2>Журнал комментариев</h2>${T.comments.length ? T.comments.map((x) => { const [st, cl] = CSTAT[x.status] || [x.status, ""]; return `<div style="padding:10px 0;border-top:1px solid #eef0f5"><div class="row between"><b>@${esc(x.username || "?")}</b><span class="badge ${cl}">${st}</span></div><p style="margin:4px 0">${esc(x.text)}</p><small>${esc(x.reason || "")} · ${when(x.created_at)}</small><div class="tools">${x.status === "pending" ? btn("Скрыть", "cAct", "primary", "hide:" + x.comment_id) + btn("Удалить", "cAct", "", "delete:" + x.comment_id) + btn("Оставить", "cAct", "plain", "keep:" + x.comment_id) : x.status === "hidden" ? btn("Вернуть", "cAct", "", "unhide:" + x.comment_id) : ""}</div></div>`; }).join("") : `<p class="empty">Здесь появятся скрытые комментарии и ответы в Direct.</p>`}</section>`;
+  h += `<section class="wide"><h2>Журнал комментариев</h2>${T.comments.length ? T.comments.map((x) => { const [st, cl] = CSTAT[x.status] || [x.status, ""]; return `<div style="padding:10px 0;border-top:.5px solid var(--sep)"><div class="row between"><b>@${esc(x.username || "?")}</b><span class="badge ${cl}">${st}</span></div><p style="margin:4px 0">${esc(x.text)}</p><small>${esc(x.reason || "")} · ${when(x.created_at)}</small><div class="tools">${x.status === "pending" ? btn("Скрыть", "cAct", "primary", "hide:" + x.comment_id) + btn("Удалить", "cAct", "", "delete:" + x.comment_id) + btn("Оставить", "cAct", "plain", "keep:" + x.comment_id) : x.status === "hidden" ? btn("Вернуть", "cAct", "", "unhide:" + x.comment_id) : ""}</div></div>`; }).join("") : `<p class="empty">Здесь появятся скрытые комментарии и ответы в Direct.</p>`}</section>`;
   return h;
 }
 
@@ -315,7 +328,7 @@ const TITLES = { tasks: "Задания", platform: "Платформа", home: 
 function render() {
   const sh = S.shop, waitN = S.chats.filter(needs).length;
   const nav = `<footer class="mobnav">${NAV.map(([p, ic, t]) => `<button class="${S.page === p || (p === "more" && ["agent", "insta", "platform", "tasks"].includes(S.page)) ? "active" : ""}" data-a="go" data-v="${p}">${icon(ic, 21)}${t}${p === "chats" && waitN ? `<span class="nb">${waitN}</span>` : ""}</button>`).join("")}</footer>`;
-  const head = `<div class="mobhead"><b>SAVDO <span>AI</span></b>${sh ? btn(esc(S.link ? "@" + S.link.ig_username : "Мой магазин") + " ▾", "go", "", "insta") : ""}</div>`;
+  const head = `<div class="mobhead"><span class="brand">${LOGO(30)}<b>Voxa</b></span>${sh ? btn(esc(S.link ? "@" + S.link.ig_username : "Мой магазин") + " ▾", "go", "", "insta") : ""}</div>`;
   if (!sh) { $("#app").innerHTML = head + `<main><section><p>${esc(S.error || "Загрузка…")}</p></section></main>`; return; }
   const body = { home: pageHome, chats: pageChats, train: pageTrain, base: pageBase, agent: pageAgent, insta: pageInsta, more: pageMore, platform: pagePlatform, tasks: pageTasks }[S.page]();
   const title = S.page === "chats" && S.chat ? "" : `<div class="row between" style="margin-bottom:10px"><h1>${TITLES[S.page]}</h1><span class="badge ${sh.mode === "live" ? "green" : sh.mode === "off" ? "orange" : ""}">${MODES[sh.mode][0]}</span></div>`;
