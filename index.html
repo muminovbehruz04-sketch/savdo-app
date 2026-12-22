@@ -93,6 +93,8 @@ input[type=time]{-webkit-appearance:none;appearance:none;display:block;min-width
 .bubble{background:var(--ter);border-radius:12px 12px 12px 4px;padding:10px 12px;font-size:16px;margin:10px 0 6px;white-space:pre-wrap;overflow-wrap:anywhere}
 .mini{min-height:32px;padding:4px 14px;border-radius:999px;font-size:15px;flex:none}
 .stat{display:flex;align-items:center;gap:8px;font-size:15px;color:var(--hint);margin:-2px 0 14px}.stat i{width:8px;height:8px;border-radius:50%;background:#34C759}
+.tools button{font-size:17px;min-height:50px}.segc button{font-size:14px;min-height:34px}
+main{padding-top:0}
 </style>
 </head>
 <body>
@@ -109,12 +111,12 @@ if (tg) { tg.ready(); tg.expand(); try { tg.setHeaderColor("secondary_bg_color")
 const LOGO = (n = 30) => `<svg width="${n}" height="${n}" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="vxg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6D3BFF"/><stop offset=".55" stop-color="#C13CFF"/><stop offset="1" stop-color="#FF5C7A"/></linearGradient></defs><rect width="64" height="64" rx="16" fill="url(#vxg)"/>${[[12,12],[18.7,19],[25.3,15],[32,22],[38.7,15],[45.3,19],[52,12]].map(([x,h],i)=>`<rect x="${x-2.5}" y="${(18+(1-Math.abs(i-3)/3)*27-h/2).toFixed(1)}" width="5" height="${h}" rx="2.5" fill="#fff"/>`).join("")}<path d="M32 8C32.7 12.3 33.7 13.3 38 14C33.7 14.7 32.7 15.7 32 20C31.3 15.7 30.3 14.7 26 14C30.3 13.3 31.3 12.3 32 8Z" fill="#FFE27A"/></svg>`;
 const $ = (s) => document.querySelector(s), dlg = $("dialog");
 const esc = (s) => String(s ?? "").replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;");
-const paths = ["M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z", "M4 17H2V4h20v13H10l-6 4zM7 9h10M7 12h6", "M5 7h14l2 14H3zM9 9V5a3 3 0 016 0v4", "M3 10v11h18V10M2 10l2-7h16l2 7q-3 4-5 0-3 4-5 0-3 4-5 0-3 4-5 0M9 21v-7h6v7", "M8 3h8q5 0 5 5v8q0 5-5 5H8q-5 0-5-5V8q0-5 5-5M16 12a4 4 0 11-8 0 4 4 0 018 0M17 7h.1", "M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5q-6-2-10 1v14", "M5 7h14q2 0 2 2v10H3V9q0-2 2-2M12 7V3M8 12v2M16 12v2", "M3 12a9 9 0 109-9 9 9 0 00-9 9M12 7v5l4 2", "M2 8l10-5 10 5-10 5zM5 10v6q7 6 14 0v-6M22 8v8", "M4 6h16M4 12h16M4 18h16", "M3 12L21 4l-4 16-6-5 6-7-9 6z", "M15 6l-6 6 6 6", "M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z", "M12 8a4 4 0 100 8 4 4 0 000-8M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4", "M6 16v-5a6 6 0 0112 0v5l2 2H4zM10 21h4", "M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12M12 9a3 3 0 100 6 3 3 0 000-6"];
+const paths = ["M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z", "M4 17H2V4h20v13H10l-6 4zM7 9h10M7 12h6", "M5 7h14l2 14H3zM9 9V5a3 3 0 016 0v4", "M3 10v11h18V10M2 10l2-7h16l2 7q-3 4-5 0-3 4-5 0-3 4-5 0-3 4-5 0M9 21v-7h6v7", "M8 3h8q5 0 5 5v8q0 5-5 5H8q-5 0-5-5V8q0-5 5-5M16 12a4 4 0 11-8 0 4 4 0 018 0M17 7h.1", "M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5q-6-2-10 1v14", "M5 7h14q2 0 2 2v10H3V9q0-2 2-2M12 7V3M8 12v2M16 12v2", "M3 12a9 9 0 109-9 9 9 0 00-9 9M12 7v5l4 2", "M2 8l10-5 10 5-10 5zM5 10v6q7 6 14 0v-6M22 8v8", "M4 6h16M4 12h16M4 18h16", "M3 12L21 4l-4 16-6-5 6-7-9 6z", "M15 6l-6 6 6 6", "M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z", "M12 8a4 4 0 100 8 4 4 0 000-8M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4", "M6 16v-5a6 6 0 0112 0v5l2 2H4zM10 21h4", "M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12M12 9a3 3 0 100 6 3 3 0 000-6", "M3 11l9-8 9 8M5 9.5V21h5v-6h4v6h5V9.5"];
 const icon = (i, n = 19) => `<svg width="${n}" height="${n}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${paths[i]}"/></svg>`;
 const COLORS = ["#5856D6", "#34C759", "#FF9500", "#007AFF"];
 const MODES = { draft: ["Черновики", "Ответы агента приходят вам, клиенту ничего не уходит"], live: ["Автоответы", "Агент сам отвечает клиентам в Direct"], off: ["Выключен", "Агент молчит, сообщения только сохраняются"] };
 const SNIPS = [["Товар", "Товар: название — цена — что входит"], ["Доставка", "Доставка: куда, сколько стоит, сроки"], ["Оплата", "Оплата: наличные, Click, Payme…"], ["Возврат", "Возврат: условия и сроки"], ["Гарантия", "Гарантия: срок"], ["График", "График: дни и часы работы"]];
-const NAV = [["home", 0, "Обзор"], ["chats", 1, "Диалоги"], ["train", 8, "Обучение"], ["base", 5, "База"], ["more", 9, "Ещё"]];
+const NAV = [["home", 16, "Обзор"], ["chats", 1, "Диалоги"], ["train", 8, "Обучение"], ["base", 5, "База"], ["more", 9, "Ещё"]];
 const S = { page: "home", shop: null, link: null, stats: null, chats: [], chat: null, msgs: [], draftId: null, filter: "all", q: "", ex: [], editId: null, role: "buyer", turns: [], lastQ: "", lastA: "", ai: null, aiDraft: null, admin: false, adm: null, mform: null };
 let timer;
 
@@ -170,11 +172,15 @@ function broadcastCard(t) {
   const p = t.preview || {};
   return `<section><div class="row between"><h2>Рассылка · ${p.chats.length} получателей</h2><small style="color:var(--or);font-weight:600">черновик</small></div><div class="bubble">${esc(p.text)}</div><small>Только клиентам, писавшим за последние 24 часа</small><div class="tools">${btn("Отправить " + p.chats.length, "tYes", "primary", t.id)}${btn("Отмена", "tNo", "", t.id)}</div></section>`;
 }
+function homeBroadcast(t) {
+  const p = t.preview || {};
+  return `<section><div class="row" style="align-items:flex-start;gap:12px">${ico("send")}<div style="flex:1;min-width:0"><b style="font-size:17px">Рассылка · ${p.chats.length} клиентов</b><p class="muted" style="margin:2px 0 0;font-size:15px">«${esc(p.text)}»</p></div></div><div class="tools">${btn("Отправить", "tYes", "primary", t.id)}${btn("Изменить", "tEdit", "", t.id)}</div></section>`;
+}
 function reviewBlock(home) {
   const rv = reviews(), pc = pendingC();
   if (!rv.length && !pc.length) return "";
   let h = `<div class="sh">Ждут вашего «Да»</div>`;
-  h += rv.map((t) => t.kind === "broadcast" && t.preview?.chats ? broadcastCard(t) : home ? `<div class="list">${cell("eye", esc(t.title), "Готово к проверке", val("Открыть"), "go", "tasks")}</div>` : `<section>${taskCard(t)}</section>`).join('<div style="height:10px"></div>');
+  h += rv.map((t) => t.kind === "broadcast" && t.preview?.chats ? (home ? homeBroadcast(t) : broadcastCard(t)) : home ? `<div class="list">${cell("eye", esc(t.title), "Готово к проверке", val("Открыть"), "go", "tasks")}</div>` : `<section>${taskCard(t)}</section>`).join('<div style="height:10px"></div>');
   if (pc.length) h += `<div style="height:10px"></div><div class="list">` + pc.slice(0, home ? 3 : 20).map((c) => `<div class="cell">${ico("shield")}<span class="ct"><b>Комментарий</b><small>@${esc(c.username || "?")}: «${esc(c.text)}»</small></span>${btn("Скрыть", "cAct", "mini", "hide:" + c.comment_id).replace('class="mini"', 'class="mini" style="color:var(--des)"')}</div>`).join("") + `</div>`;
   return h;
 }
@@ -188,18 +194,18 @@ function pageHome() {
   const today = d[6] || [0, 0, 0], yest = d[5] || [0, 0, 0], mx = Math.max(1, ...d.map((x) => x[1]));
   const ch = yest[1] ? Math.round((today[1] - yest[1]) / yest[1] * 100) : null;
   const day = (i) => new Date(Date.now() - (6 - i) * 86400000).toLocaleDateString("ru-RU", { day: "numeric", month: "short" }).replace(".", "");
-  h += `<div class="stat"><i style="background:${sh.mode === "live" ? "#34C759" : sh.mode === "off" ? "#FF3B30" : "#FF9500"}"></i>${esc(MODES[sh.mode][1])}</div>`;
+  h += `<div class="stat"><i style="background:${sh.mode === "live" ? "#34C759" : sh.mode === "off" ? "#FF3B30" : "#FF9500"}"></i>${{ live: "Агент отвечает", draft: "Агент пишет черновики", off: "Агент выключен" }[sh.mode] || ""}${l ? ` · <span data-a="go" data-v="insta" style="color:var(--link)">@${esc(l.ig_username)}</span>` : ""}</div>`;
   h += `<section><div class="row between" style="align-items:flex-start"><div><small>Ответов агента сегодня</small><div class="hero">${today[1]}</div></div>${ch == null ? "" : `<span class="badge ${ch >= 0 ? "green" : "orange"}">${ch >= 0 ? "↑" : "↓"} ${Math.abs(ch)}% к вчера</span>`}</div>
 <div class="bars">${d.map((x, i) => `<i class="${i === 6 ? "hi" : ""}" style="height:${Math.max(3, x[1] / mx * 96)}px" title="${day(i)}: ${x[1]}"></i>`).join("")}</div><div class="axis"><span>${day(0)}</span><span>${day(3)}</span><span>сегодня</span></div>
 <div class="kpis"><div><b>${today[0]}</b><small>диалогов</small></div><div><b>${today[2]}</b><small>менеджеру</small></div><div><b style="color:${waitN ? "var(--or)" : "inherit"}">${waitN}</b><small>ждут вас</small></div></div></section>`;
   h += reviewBlock(true);
-  h += `<div class="sh">Ждут ответа · ${waitN}</div><section style="padding-top:4px;padding-bottom:4px">${threads(S.chats.filter(needs).slice(0, 5))}</section>`;
   if (S.ai) {
     const a = S.ai, all = a.models, st = a.settings || {};
     const main = all.find((m) => m.id === (st.reply_model || a.defaults.reply)), helper = all.find((m) => m.id === st.check_model);
     const total = (perDialog(main) || 0) + (helper ? perDialog(helper) || 0 : 0);
     h += `<div class="sh">Агент</div><div class="list">${cell("model", "Модель", "", val(esc(main ? main.label : "—")), "go", "agent")}${cell("eye", "Помощник", "", val(esc(helper ? helper.label : "нет")), "go", "agent")}${cell("chat", "Стоимость диалога", "", val(total ? "≈" + sumFmt(total) : "—"), "go", "agent")}</div><div class="sf">${helper ? "Помощник проверяет каждый ответ, чтобы агент не придумывал цены." : "Можно добавить помощника: он проверяет ответы перед отправкой."}</div>`;
   }
+  if (waitN) h += `<div class="sh">Ждут ответа · ${waitN}</div><section style="padding-top:4px;padding-bottom:4px">${threads(S.chats.filter(needs).slice(0, 5))}</section>`;
   return h;
 }
 
@@ -378,10 +384,10 @@ function render() {
   const sh = S.shop, waitN = S.chats.filter(needs).length;
   const nav = `<footer class="mobnav">${NAV.map(([p, ic, t]) => `<button class="${S.page === p || (p === "more" && ["agent", "insta", "platform", "tasks"].includes(S.page)) ? "active" : ""}" data-a="go" data-v="${p}">${icon(ic, 21)}${t}${p === "chats" && waitN ? `<span class="nb">${waitN}</span>` : ""}</button>`).join("")}</footer>`;
   const head = `<div class="mobhead"><span class="brand">${LOGO(30)}<b>Voxa</b></span>${sh ? btn(esc(S.link ? "@" + S.link.ig_username : "Мой магазин") + " ▾", "go", "", "insta") : ""}</div>`;
-  if (!sh) { $("#app").innerHTML = head + `<main><section><p>${esc(S.error || "Загрузка…")}</p></section></main>`; return; }
+  if (!sh) { $("#app").innerHTML = head.replace('<div class="mobhead">', '<div class="mobhead">') + `<main><section><p>${esc(S.error || "Загрузка…")}</p></section></main>`; return; }
   const body = { home: pageHome, chats: pageChats, train: pageTrain, base: pageBase, agent: pageAgent, insta: pageInsta, more: pageMore, platform: pagePlatform, tasks: pageTasks }[S.page]();
-  const title = S.page === "chats" && S.chat ? "" : `<div class="row between" style="margin-bottom:10px"><h1>${TITLES[S.page]}</h1><span class="badge ${sh.mode === "live" ? "green" : sh.mode === "off" ? "orange" : ""}">${MODES[sh.mode][0]}</span></div>`;
-  $("#app").innerHTML = head + `<main>${title}${body}</main>` + nav;
+  const title = S.page === "chats" && S.chat ? "" : `<h1 style="margin:14px 0 ${S.page === "home" ? 4 : 10}px">${TITLES[S.page]}</h1>`;
+  $("#app").innerHTML = `<main>${title}${body}</main>` + nav;
   const log = $("#log"); if (log) log.scrollTop = log.scrollHeight;
 }
 
@@ -418,6 +424,7 @@ document.addEventListener("click", async (e) => {
     if (a === "cWordDel") { const w = S.cset.words.split(",").map((x) => x.trim()).filter(Boolean); w.splice(+v, 1); S.cset.words = w.join(", "); render(); return saveC(); }
     if (a === "cWordAdd") return pop("Стоп-слово", `<p class="muted">Комментарии с этим словом агент будет скрывать.</p><input id="nw" maxlength="40" placeholder="например: aldash"><div class="tools">${btn("Добавить", "cWordSave", "primary")}</div>`);
     if (a === "cWordSave") { const nw = $("#nw").value.trim(); if (!nw) return; S.cset.words = [S.cset.words, nw].filter(Boolean).join(", "); dlg.close(); render(); return saveC(); }
+    if (a === "tEdit") { const t = (S.tk?.tasks || []).find((x) => String(x.id) === v); const text = t?.preview?.text || ""; await api("task_cancel", { id: Number(v) }); await loadTasks(); pop("Рассылка", `<p class="muted">Исправьте текст — я заново соберу список получателей.</p><textarea id="bt" maxlength="900">${esc(text)}</textarea><div class="tools">${btn("Подготовить рассылку", "tBroad", "primary")}</div>`); return; }
     if (a === "tBroadAsk") return pop("Рассылка", `<p class="muted">Получат клиенты, которые писали за последние 24 часа. Перед отправкой я покажу список.</p><textarea id="bt" maxlength="900" placeholder="Bugun Dyson fenlarga 10% chegirma 🔥"></textarea><div class="tools">${btn("Подготовить рассылку", "tBroad", "primary")}</div>`);
     if (a === "tReportAsk") return pop("Утренняя сводка", `<p class="muted">Каждый день бот пришлёт итоги: сколько ответов, кто ждёт, что скрыто.</p><label><small>Время</small><input id="rt" type="time" value="09:00"></label><div class="tools">${btn("Включить сводку", "tReport", "primary")}</div>`);
     if (a === "tFollowAsk") return pop("Напомнить пропавшим", `<p class="muted">Каждый день агент подготовит напоминания тем, кто не ответил. Отправка — только после вашего «Да».</p><label><small>Каждый день в</small><input id="ft" type="time" value="19:00"></label><div class="tools">${btn("Включить", "tFollowDaily", "primary")}</div>`);
