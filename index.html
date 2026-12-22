@@ -71,7 +71,9 @@ details{border-top:.5px solid var(--sep);padding:12px 0;overflow-wrap:anywhere}d
 .mobnav button svg{width:26px;height:26px}
 .mobnav button.active{color:var(--acc)}
 .nb{position:absolute;top:0;left:calc(50% + 8px);background:#FF3B30;color:#fff;font-size:11px;min-width:18px;height:18px;border-radius:9px;display:grid;place-items:center;padding:0 5px}
-dialog{border:0;border-radius:16px;width:min(94vw,480px);padding:16px;max-height:88dvh;overflow:auto;background:var(--sec);color:var(--tx)}dialog::backdrop{background:#0008}
+dialog{position:fixed;inset:auto 0 0 0;margin:0 auto;border:0;border-radius:16px 16px 0 0;width:min(100%,520px);max-width:100%;padding:8px 16px calc(20px + env(safe-area-inset-bottom));max-height:85dvh;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;background:var(--sec);color:var(--tx);animation:sheet .25s ease-out}dialog::before{content:"";display:block;width:36px;height:5px;border-radius:3px;background:var(--sep);margin:0 auto 10px}@keyframes sheet{from{transform:translateY(100%)}}dialog *{max-width:100%}dialog label{display:block}
+html,body{overscroll-behavior:none;overflow-x:hidden}
+input[type=time]{-webkit-appearance:none;appearance:none;display:block;min-width:0;width:100%;min-height:44px;text-align:left}dialog::backdrop{background:#0008}
 #toast{position:fixed;bottom:96px;left:50%;transform:translateX(-50%);background:color-mix(in srgb,var(--tx) 88%,transparent);color:var(--sec);border-radius:12px;padding:12px 18px;z-index:30;max-width:90vw;width:max-content;display:none;font-size:15px}
 .segc{background:var(--ter);border-radius:10px;padding:2px;gap:2px;flex-wrap:nowrap}.segc button{background:transparent;color:var(--tx);min-height:34px;font-size:14px;padding:6px 4px;font-weight:500;border-radius:8px;line-height:1.15}.segc button.primary{background:var(--segon);color:var(--tx);font-weight:600;box-shadow:0 2px 6px rgba(0,0,0,.14)}
 .sh{padding:22px 16px 7px;font-size:13px;color:var(--shead);text-transform:uppercase;letter-spacing:.02em}.sh:first-child{padding-top:8px}
@@ -399,6 +401,7 @@ async function openChat(id) {
 }
 function back() { S.chat = null; if (tg) tg.BackButton.hide(); render(); loadAll(); }
 if (tg) tg.BackButton.onClick(back);
+dlg.addEventListener("click", (e) => { if (e.target !== dlg) return; const r = dlg.getBoundingClientRect(); if (e.clientY < r.top) dlg.close(); });
 
 document.addEventListener("input", (e) => {
   if (e.target.id === "info") $("#len").textContent = e.target.value.length + " / 20 000";
